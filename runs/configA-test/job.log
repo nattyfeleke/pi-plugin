@@ -1,0 +1,18 @@
+Inference credentials: 1 mappings across 1 trials
+Skipping image OS validation for hb__9ac56470304f50c63184886458c4c682: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@latest && pi --version
+Command outputs captured
+Running command: pi_instruction_9bda01b79a644626a3565d7dadc16509="$PI_INSTRUCTION_9BDA01B79A644626A3565D7DADC16509"; unset PI_INSTRUCTION_9BDA01B79A644626A3565D7DADC16509; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_9bda01b79a644626a3565d7dadc16509" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider anthropic --model claude-haiku-4-5 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to jobs\configA-test\BerriAI__litellm-14715__iokfsGm\agent\trajectory.json
+Collecting main service artifacts

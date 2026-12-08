@@ -1,0 +1,19 @@
+{
+  "fail_to_pass": {
+    "tests/llm_translation/test_gemini.py::test_gemini_2_5_flash_image_preview": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/llm_translation/test_gemini.py::TestGoogleAIStudioGemini::test_file_data_unit_test": "PASSED",
+    "tests/llm_translation/test_gemini.py::test_gemini_context_caching_separate_messages": "PASSED",
+    "tests/llm_translation/test_gemini.py::test_gemini_context_caching_with_ttl": "PASSED",
+    "tests/llm_translation/test_gemini.py::test_gemini_imagen_models_use_predict_endpoint": "PASSED",
+    "tests/llm_translation/test_gemini.py::test_gemini_reasoning_effort_minimal": "PASSED",
+    "tests/llm_translation/test_gemini.py::test_gemini_thinking_budget_0": "PASSED",
+    "tests/llm_translation/test_gemini.py::TestGoogleAIStudioGemini::test_json_response_pydantic_obj_nested_obj": "PASSED",
+    "tests/llm_translation/test_gemini.py::TestGoogleAIStudioGemini::test_response_format_type_text": "PASSED",
+    "tests/llm_translation/test_gemini.py::TestGoogleAIStudioGemini::test_tool_call_no_arguments": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}
