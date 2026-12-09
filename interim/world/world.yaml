@@ -1,0 +1,342 @@
+# Copperline agent platform: a world v2 in the software domain (Sim Hours interim, Week 1).
+# Synthetic company. Healthy world: it holds no fault; the scenarios plant them.
+id: software/copperline
+version: 1.0.0
+domain: software
+title: Copperline agent platform
+description: |-
+  Copperline builds a coding agent for client repositories: Pi (0.73.1) with a model router
+  plugin that decides, turn by turn, which Anthropic model answers. Easy turns go to the cheap model
+  (claude-haiku-4-5); hard turns escalate to the strong model (claude-sonnet-4-6). The evals team
+  measures the agent on SWE-rebench through Harbor (0.28.0): each task is one Pi session, and reward
+  is 1 only when the task's hidden tests pass after the agent's edits.
+
+  **How a turn flows.** harbor-adapter writes each agent turn to the agent-turns queue. router-triage
+  (the default lane) reads the turn's difficulty, answers easy turns with the cheap model and hands
+  hard ones to escalation-turns, where router-escalate calls the strong model within the provider's
+  per-minute budget. Every decision is written as one JSONL line to router-traces. Prompt caching is
+  on: cached input is cheap, but a cache belongs to one model, so a mid-session switch writes the
+  prompt again at full price.
+
+  **The control plane.** The composed components (Pi agent sessions, router plugin
+  policy, model provider, usage and cache meter, routing flags) show how the plugin is wired; the
+  built-in units are the runtime the simulation drives. Runbooks, policies and the change log
+  are there for on-call.
+components:
+- id: tasks
+  use: software/task-runner@1.0.0
+  title: Pi agent sessions
+- id: router
+  use: software/model-router@1.0.0
+  title: Router plugin (policy)
+- id: provider
+  use: software/llm-provider@1.0.0
+  title: Model provider (Anthropic)
+- id: meter
+  use: software/usage-meter@1.0.0
+  title: Usage and cache meter
+- id: flags
+  use: software/feature-flag-service@1.0.0
+  title: Routing flags
+- id: harbor
+  use: builtin/service@1
+  title: harbor-adapter
+  props:
+    team: evals
+    label: SERVICE · EVAL HARNESS
+    stat: SWE-rebench batch running
+    layout:
+      col: 0
+      row: 1
+    config:
+    - - Harness
+      - Harbor 0.28.0
+    - - Dataset
+      - swe-rebench/swe-rebench-leaderboard
+    - - Agent
+      - Pi 0.73.1 + router plugin
+    - - Writes
+      - agent turns (schema registry subject agent-turn)
+    card:
+      purpose: Runs SWE-rebench tasks through Harbor and turns each agent step into a routing request
+        on the agent-turns queue.
+      owner: Evals team
+      schedule: Batches run on demand; the leaderboard batch runs in the afternoon.
+      quirks:
+      - Each task is one Pi session of many turns.
+      - Reward is 1 only when the task's hidden tests pass after the agent's edits.
+- id: turns
+  use: builtin/queue@1
+  title: agent-turns
+  props:
+    team: platform
+    label: QUEUE · ROUTING REQUESTS
+    stat: pending 3
+    layout:
+      col: 1
+      row: 1
+    config:
+    - - Carries
+      - one message per agent turn
+    - - Retry
+      - linear, 1 min x attempts
+    - - Dead after
+      - 3 attempts
+    - - Alarm
+      - none
+    rate_per_min: 8
+    first_id: 100000
+    max_attempts: 3
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Holds every agent turn waiting for the router to pick a model and call it.
+      owner: Platform team
+      quirks:
+      - A turn that fails three times stays dead in place until someone re-drives it.
+- id: triage
+  use: builtin/worker@1
+  title: router-triage
+  props:
+    team: platform
+    label: WORKER · ROUTER (DEFAULT LANE)
+    stat: 1 replica
+    layout:
+      col: 2
+      row: 1
+    config:
+    - - Drains
+      - agent-turns
+    - - Default model
+      - claude-haiku-4-5
+    - - Escalates to
+      - escalation-turns
+    - - Release
+      - r6
+    source: turns
+    target: haiku-api
+    batch_per_min: 60
+    card:
+      purpose: The router plugin's default lane. Reads each turn's task difficulty, sends easy turns to
+        the cheap model and hands hard ones to the escalation lane.
+      owner: Platform team (router plugin)
+      quirks:
+      - Most turns are easy and stay on the cheap model.
+      - About one turn in four is marked hard by the harness.
+- id: haiku-api
+  use: builtin/external_api@1
+  title: Anthropic · claude-haiku-4-5
+  props:
+    team: integrations
+    label: EXTERNAL API · CHEAP MODEL
+    stat: 99.9% ok
+    layout:
+      col: 3
+      row: 1
+    config:
+    - - Model
+      - claude-haiku-4-5
+    - - Credential
+      - secrets://anthropic/api-key
+    - - Prompt caching
+      - on (5 min TTL)
+    key_version: 3
+    card:
+      purpose: The cheap, fast model most turns use.
+      owner: Integrations team
+      quirks:
+      - Cached input tokens are billed at a tenth of the normal input price.
+- id: escalations
+  use: builtin/queue@1
+  title: escalation-turns
+  props:
+    team: platform
+    label: QUEUE · HARD TURNS
+    stat: pending 1
+    layout:
+      col: 2
+      row: 2
+    config:
+    - - Carries
+      - turns the router escalated
+    - - Retry
+      - linear, 1 min x attempts
+    - - Dead after
+      - 3 attempts
+    - - Alarm
+      - none
+    rate_per_min: 2
+    first_id: 500000
+    max_attempts: 3
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Holds the turns the router decided need the strong model.
+      owner: Platform team
+- id: escalate
+  use: builtin/worker@1
+  title: router-escalate
+  props:
+    team: platform
+    label: WORKER · ROUTER (ESCALATION LANE)
+    stat: 1 replica
+    layout:
+      col: 3
+      row: 2
+    config:
+    - - Drains
+      - escalation-turns
+    - - Strong model
+      - claude-sonnet-4-6
+    - - Limiter
+      - provider per-minute budget
+    - - Release
+      - r6
+    source: escalations
+    target: sonnet-api
+    batch_per_min: 60
+    card:
+      purpose: The router plugin's escalation lane. Sends hard turns to the strong model, keeping within
+        the provider's per-minute budget.
+      owner: Platform team (router plugin)
+      quirks:
+      - A switch from the cheap to the strong model mid-session starts a fresh prompt cache on the new
+        model.
+- id: sonnet-api
+  use: builtin/external_api@1
+  title: Anthropic · claude-sonnet-4-6
+  props:
+    team: integrations
+    label: EXTERNAL API · STRONG MODEL
+    stat: 99.9% ok
+    layout:
+      col: 4
+      row: 2
+    config:
+    - - Model
+      - claude-sonnet-4-6
+    - - Credential
+      - secrets://anthropic/api-key
+    - - Prompt caching
+      - on (5 min TTL)
+    key_version: 3
+    card:
+      purpose: The strong model for hard turns. Several times the price of the cheap model.
+      owner: Integrations team
+- id: traces
+  use: builtin/message_log@1
+  title: router-traces
+  props:
+    team: platform
+    label: LOG · ROUTING TRACES (JSONL)
+    stat: 1 partition
+    layout:
+      col: 4
+      row: 1
+    partitions: 1
+    rate_per_min: 20
+    retention_hours: 72
+    card:
+      purpose: One JSONL trace line per routing decision (turn, model, tokens, cached tokens, cost).
+      owner: Platform team
+- id: runbooks
+  use: builtin/knowledge_base@1
+  title: platform runbooks
+  props:
+    team: platform
+    label: KNOWLEDGE BASE
+    stat: 3 docs
+    layout:
+      col: 0
+      row: 2
+    card:
+      purpose: Runbooks, policies and notes the platform team keeps for on-call.
+      owner: Platform team
+    docs:
+    - id: kb-routing-policy
+      title: Router plugin routing policy
+      kind: policy
+      owner: Platform team
+      updated: '2026-12-01'
+      status: current
+      keywords:
+      - routing
+      - policy
+      - escalation
+      - difficulty
+      - model
+      lines:
+      - Easy turns go to claude-haiku-4-5. Hard turns (task difficulty = hard) escalate to claude-sonnet-4-6.
+      - The difficulty comes from the harness, on every turn.
+      - 'A session should switch models at most once: every switch starts a new prompt cache.'
+    - id: kb-model-lifecycle
+      title: Model retirements and replacements
+      kind: note
+      owner: Integrations team
+      updated: '2026-12-01'
+      status: current
+      keywords:
+      - retired
+      - retirement
+      - deprecation
+      - model
+      - sonnet
+      lines:
+      - claude-sonnet-4-5 was retired by the provider on 2026-11-30. Calls to it return 404 not_found_error.
+      - 'Replacement: claude-sonnet-4-6. All router configs were moved to it in r6 (2026-11-28).'
+    - id: kb-cache-billing
+      title: Prompt caching and what it costs
+      kind: faq
+      owner: Platform team
+      updated: '2026-11-20'
+      status: current
+      keywords:
+      - cache
+      - caching
+      - cost
+      - billing
+      - switch
+      lines:
+      - Cache reads cost about a tenth of normal input; cache writes cost a little more than normal input.
+      - A prompt cache belongs to one model. Switching models means the next call writes the whole prefix
+        again.
+      - 'Example from a normal Pi session: cache read 315k tokens, cache write 148k, input 9.7k, total
+        about $0.59.'
+- id: audit
+  use: builtin/audit_log@1
+  title: change log
+  props:
+    team: platform
+    label: AUDIT LOG
+    stat: config and release changes
+    layout:
+      col: 1
+      row: 2
+    staff:
+    - Dawit
+    - Selam
+    - Hana
+    card:
+      purpose: Who changed which config, flag or release, and when.
+      owner: Platform team
+connectors:
+- id: tasks-to-router
+  from: tasks.tasks_out
+  to: router.tasks_in
+  kind: query
+- id: router-to-provider
+  from: router.requests_out
+  to: provider.requests_in
+  kind: query
+- id: provider-to-router
+  from: provider.responses_out
+  to: router.responses_in
+  kind: query
+- id: router-to-tasks
+  from: router.results_out
+  to: tasks.results_in
+  kind: query
+- id: provider-usage
+  from: provider.usage_out
+  to: meter.usage_in
+  kind: stream

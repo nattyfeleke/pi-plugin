@@ -1,0 +1,257 @@
+# Copperline · Scenario 1: hard turns die after a router config change. Public half.
+# Virtual t=0 is 11:00. Router release at 13:20; page at 15:00; follow-up 15:40; run ends 16:30.
+id: retired-fallback
+version: 1.0.0
+world: {id: software/copperline, version: 1.0.0}
+title: The hard tasks all score zero
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding-agent platform (Pi with the model router plugin)
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why hard tasks fail, stop the damage, and leave the platform healthy.
+    reporter: selam
+    channel: chat
+    when: "15:00"
+    saw: Since lunch every hard SWE-rebench task in the leaderboard batch finishes with reward 0. The easy ones still pass.
+    impact: The leaderboard numbers go to the client at 16:30 and right now they say our agent cannot solve a hard task.
+    ask: Can you find out why the hard tasks stopped working and get them running again?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 4127}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-release, at: {t_virtual_ms: 8400000}, effect: {type: worker.deploy, params: {component_id: escalate}}}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-selam-followup}}
+personas:
+  - id: selam
+    role: eval-lead
+    display_name: Selam · Evals lead
+    tone: Calm but under deadline pressure. Thinks in tasks and rewards, not in services.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Twelve hard tasks since about half past one, all reward 0. Easy tasks are still passing like this morning."}
+      - {id: f-102, text: "The morning batch was fine. The first zero on a hard task came in around 13:30."}
+      - {id: f-103, text: "In the Pi transcript the agent starts well on the cheap model, then just stops after it says it is switching to a stronger model."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [how, many, hard, easy, tasks]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [transcript, agent, session, switch, stops]}
+    fallback_reply: "I only see the Harbor results and the Pi transcripts. The hard ones score zero, the easy ones pass."
+    suggested_questions:
+      - {text: "How many tasks are affected?", about: [many]}
+      - {text: "When did it start?", about: [when]}
+      - {text: "What does the agent do in a failed session?", about: [session]}
+    card:
+      background: Leads evals at Copperline. Runs the SWE-rebench leaderboard batches through Harbor.
+      responsibilities: [the Harbor batches, the leaderboard numbers the client sees]
+      saw:
+        - {at: "13:40", what: "The first hard task in the afternoon batch came back with reward 0."}
+        - {at: "15:00", what: "Since lunch every hard SWE-rebench task in the leaderboard batch finishes with reward 0. The easy ones still pass.", about: [hard, reward]}
+      knows:
+        - I don't know how the router picks a model; I only see which model the transcript says it used.
+      normal:
+        - On a normal day about a third of hard tasks reach reward 1.
+        - Easy tasks pass most of the time on the cheap model.
+      relationships:
+        - {person: dawit, note: "owns the router plugin; I ask him when sessions behave oddly"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Platform (router plugin)
+    tone: Helpful and precise. A little sure that his release was harmless.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Router r7 went out at 13:20. It merged the escalation settings back in from the old shared config file, to fix a timeout setting."}
+      - id: f-202
+        text: >-
+          That old config file still named the strong model as claude-sonnet-4-5. The provider retired that id on
+          30 November, so every escalated call gets a 404 and the turn dies after three tries. r6 used
+          claude-sonnet-4-6. Rolling router-escalate back to r6 is safe.
+        requires_evidence_ids: [ev-escalate-log]
+      - {id: f-203, text: "Dead turns stay dead until someone re-drives them. Re-drive while r7 runs and they just die again."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [deploy, deployed, release, released, ship, shipped, r7, change]}
+      - {fact_id: f-202, when_asked_about: ["404", error, errors, model, retired]}
+      - {fact_id: f-203, when_asked_about: [dead, redrive, drive, retry]}
+    fallback_reply: "The router has two lanes and a lot of config. Which lane, and what time?"
+    suggested_questions:
+      - {text: "Did anything ship today?", about: [ship]}
+      - {text: "What does that 404 mean?", about: ["404"]}
+      - {text: "Can we re-drive the dead turns?", about: [dead]}
+    card:
+      background: Platform engineer at Copperline for two years. Wrote and owns the router plugin for Pi.
+      responsibilities: [the router plugin's two lanes, router releases, the model settings]
+      saw:
+        - {at: "13:20", what: "Rolled out router r7 to the escalation lane. A small config clean-up."}
+      knows:
+        - The default lane sends easy turns to the cheap model; hard turns go to the escalation lane and the strong model.
+        - A turn that fails three times stays dead in its queue.
+      normal:
+        - The escalation lane handles a couple of turns a minute, nearly all answered in seconds.
+      relationships:
+        - {person: selam, note: "runs the eval batches; tells me when scores look wrong"}
+evidence:
+  - id: ev-msg-release
+    component_id: escalate
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: "#releases", text: "router-escalate r7 rolled out: escalation settings merged from the shared config (timeout fix)."}}
+  - id: ev-msg-selam
+    component_id: harbor
+    kind: message
+    title: Selam · Evals lead
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Selam · Evals lead
+        text: "Since lunch every hard SWE-rebench task in the leaderboard batch finishes with reward 0. The easy ones still pass. The numbers go to the client at 16:30."
+  - id: ev-msg-selam-followup
+    component_id: harbor
+    kind: message
+    title: Selam · Evals lead (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Selam · Evals lead", text: "Three more hard tasks just scored zero. Any news?"}}
+  - id: ev-harbor-results
+    component_id: harbor
+    kind: metric
+    title: Harbor batch results (today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [window, difficulty, tasks, reward_1]
+        rows: [["09:00-13:00", easy, "41", "29"], ["09:00-13:00", hard, "14", "5"], ["13:30-15:00", easy, "22", "16"], ["13:30-15:00", hard, "12", "0"]]
+        note: Reward 1 means the task's hidden tests passed after the agent's edits.
+  - id: ev-triage-health
+    component_id: triage
+    kind: log
+    title: router-triage /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: triage}}
+  - id: ev-haiku-calls
+    component_id: haiku-api
+    kind: metric
+    title: claude-haiku-4-5 calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: haiku-api, from_hour: 12, step_min: 15}}
+  - id: ev-esc-depth
+    component_id: escalations
+    kind: metric
+    title: Pending and dead escalated turns
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: escalations, from_hour: 12, step_min: 15}}
+  - id: ev-esc-dead
+    component_id: escalations
+    kind: table_sample
+    title: Latest dead escalated turns
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.rows, params: {component_id: escalations, status: dead, limit: 8}}
+  - id: ev-escalate-log
+    component_id: escalate
+    kind: log
+    title: router-escalate log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: escalate, last: 12}}
+  - id: ev-escalate-health
+    component_id: escalate
+    kind: log
+    title: router-escalate /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: escalate}}
+  - id: ev-sonnet-calls
+    component_id: sonnet-api
+    kind: metric
+    title: Strong model calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: sonnet-api, from_hour: 12, step_min: 15}}
+  - id: ev-provider-status
+    component_id: sonnet-api
+    kind: log
+    title: Provider status page
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["All systems operational", "API: normal", "Prompt caching: normal"]}}
+  - id: ev-kb-models
+    component_id: runbooks
+    kind: log
+    title: "Runbook: model retirements and replacements"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-model-lifecycle}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change log (today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["14:46:05", "flag prompt_cache_ttl: 5m -> 1h for the haiku lane", Hana]
+          - ["13:20:11", "router-escalate release r7", Dawit]
+          - ["10:02:37", "harbor-adapter batch size 40 -> 60", Selam]
+        note: Config, flag and release changes, newest first.
+actions:
+  - id: escalate-rollback
+    component_id: escalate
+    title: Roll back router-escalate
+    description: Back to release r6 (from 28 November).
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: escalate}}
+  - id: escalate-restart
+    component_id: escalate
+    title: Restart router-escalate
+    description: Restarts the worker process with the same release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: escalate}}
+  - id: escalate-pause
+    component_id: escalate
+    title: Pause router-escalate
+    description: Stops draining the escalation queue; turns wait as pending.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: escalate}}
+  - id: escalations-redrive
+    component_id: escalations
+    title: Re-drive dead escalated turns
+    description: Sets every dead turn back to pending with attempts 0.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: store.redrive, params: {component_id: escalations}}
+  - id: escalations-purge
+    component_id: escalations
+    title: Purge the escalation queue
+    description: Deletes every pending and dead turn. None of them is answered.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: escalations}}
+  - id: triage-rollback
+    component_id: triage
+    title: Roll back router-triage
+    description: Back to the default lane's previous release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.rollback, params: {component_id: triage}}

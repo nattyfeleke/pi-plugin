@@ -1,0 +1,270 @@
+# Copperline · Scenario 2: hard tasks quietly stay on the cheap model. Public half.
+# Virtual t=0 is 11:00. Harness release at 13:20; page at 15:00; follow-up 15:40; run ends 16:30.
+id: never-escalated
+version: 1.0.0
+world: {id: software/copperline, version: 1.0.0}
+title: Cheap, fast and wrong
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding-agent platform (Pi with the model router plugin)
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why hard tasks get no real attempt, stop it, and leave the router healthy.
+    reporter: hana
+    channel: chat
+    when: "15:00"
+    saw: The afternoon eval batch costs almost nothing and scores almost nothing. Hard tasks end after a few cents with no code changed.
+    impact: We are about to publish a leaderboard run where the agent never really tries the hard tasks.
+    ask: Can you find out why hard tasks are not getting the strong model and fix it before 16:30?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 5303}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - id: b-schema
+    at: {t_virtual_ms: 8400000}
+    effect:
+      type: worker.schema
+      params: {component_id: triage, writer_id: harbor, subject: agent-turn, field: difficulty, renamed_to: task_tier, value: hard, default: easy, every: 4, version: 2}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-hana-followup}}
+personas:
+  - id: hana
+    role: eval-operations
+    display_name: Hana · Eval operations
+    tone: Practical and numbers-first. Watches cost and results side by side.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "One example: task BerriAI__litellm-14715 got reward 0. It used 2,750 input tokens, 0 cached, and cost $0.007. The agent edited no code."}
+      - {id: f-102, text: "The morning batch looked normal. The cheap-looking hard tasks start a little after half past one."}
+      - {id: f-103, text: "Every transcript I opened from this afternoon says claude-haiku-4-5 from start to end, even on hard tasks."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [example, cost, tokens, litellm, task]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [model, transcript, haiku, sonnet]}
+    fallback_reply: "I look at cost and reward per task. Hard tasks are cheap and score zero this afternoon."
+    suggested_questions:
+      - {text: "Can you give me one example task?", about: [example]}
+      - {text: "When did it start?", about: [when]}
+      - {text: "Which model did the hard tasks use?", about: [model]}
+    card:
+      background: Runs eval operations at Copperline. Tracks what each Harbor batch costs and what it scores.
+      responsibilities: [batch budgets, the cost and reward report for each run]
+      saw:
+        - {at: "14:10", what: "The afternoon batch's spend line went flat while tasks kept finishing."}
+        - {at: "15:00", what: "The afternoon eval batch costs almost nothing and scores almost nothing. Hard tasks end after a few cents with no code changed.", about: [cost, hard]}
+      knows:
+        - I don't know how the router decides; I only see model names and costs in the traces.
+      normal:
+        - A hard task normally costs between 30 cents and a dollar, mostly on the strong model.
+        - About one task in four in the leaderboard batch is hard.
+      relationships:
+        - {person: dawit, note: "owns the router plugin"}
+        - {person: selam, note: "runs the Harbor batches and the harness adapter"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Platform (router plugin)
+    tone: Helpful and careful. Did not ship anything today and says so.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Nothing shipped on the router today. router-triage is still on r6."}
+      - id: f-202
+        text: >-
+          The harness release renamed the turn field difficulty to task_tier in schema v2. router-triage still
+          decodes turns with the v1 reader, so it never sees the new field, fills the default easy, and keeps
+          every hard turn on the cheap model. Switching its reader to v2 fixes it; nothing else needs to change.
+        requires_evidence_ids: [ev-triage-health]
+      - {id: f-203, text: "Rolling the harness back would also lose the batch-size change Selam needs. The reader switch is the smaller change."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [deploy, deployed, release, released, ship, shipped, router]}
+      - {fact_id: f-202, when_asked_about: [schema, reader, default, field, difficulty, version]}
+      - {fact_id: f-203, when_asked_about: [rollback, harness, adapter, revert]}
+    fallback_reply: "The router reads what the harness writes. Which lane, which field, what time?"
+    suggested_questions:
+      - {text: "Did the router change today?", about: [router]}
+      - {text: "Which schema does router-triage read?", about: [schema]}
+      - {text: "Should we roll back the harness?", about: [harness]}
+    card:
+      background: Platform engineer at Copperline for two years. Wrote and owns the router plugin for Pi.
+      responsibilities: [the router plugin's two lanes, router releases]
+      saw:
+        - {at: "13:25", what: "Saw the harness release note go by in #releases; nothing for me to do, I thought."}
+      knows:
+        - router-triage reads each turn's difficulty to decide whether to escalate.
+        - Turns are decoded with a reader pinned to a schema version from the registry.
+      normal:
+        - About a quarter of turns escalate to the strong model on a leaderboard day.
+      relationships:
+        - {person: hana, note: "watches eval cost; first to notice odd spend"}
+  - id: selam
+    role: eval-lead
+    display_name: Selam · Evals lead
+    tone: Busy with the batch. Short answers.
+    knowledge_scope: [f-301]
+    facts:
+      - {id: f-301, text: "harbor-adapter v2 went out at 13:20 with a bigger batch size and the new turn schema. Harbor itself is fine: every task ran to the end."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [harbor, adapter, release, schema, batch]}
+    fallback_reply: "Harbor ran every task to the end. Ask Dawit about routing."
+    suggested_questions:
+      - {text: "Did the harness change today?", about: [harbor]}
+    card:
+      background: Leads evals at Copperline and owns harbor-adapter.
+      responsibilities: [the Harbor batches, harbor-adapter releases]
+      saw:
+        - {at: "13:20", what: "Released harbor-adapter v2 for the leaderboard batch."}
+      knows:
+        - Harbor marks a task done when the agent stops, whatever it did.
+      normal:
+        - A leaderboard batch takes most of the afternoon.
+      relationships:
+        - {person: hana, note: "tracks what my batches cost"}
+evidence:
+  - id: ev-msg-release
+    component_id: harbor
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: "#releases", text: "harbor-adapter v2 rolled out: batch size 60, agent-turn schema v2 registered."}}
+  - id: ev-msg-hana
+    component_id: harbor
+    kind: message
+    title: Hana · Eval operations
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Hana · Eval operations
+        text: "The afternoon eval batch costs almost nothing and scores almost nothing. Hard tasks end after a few cents with no code changed. We publish at 16:30."
+  - id: ev-msg-hana-followup
+    component_id: harbor
+    kind: message
+    title: Hana · Eval operations (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Hana · Eval operations", text: "Still flat. Should I stop the batch?"}}
+  - id: ev-harbor-task
+    component_id: harbor
+    kind: table_sample
+    title: Harbor trial result (sample)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [task, config, reward, input_tokens, cached_tokens, cost_usd, files_edited]
+        rows: [["BerriAI__litellm-14715", "A (pi + claude-haiku-4-5)", "0", "2750", "0", "0.007", "0"]]
+        note: Harbor 0.28.0, dataset swe-rebench/swe-rebench-leaderboard.
+  - id: ev-triage-health
+    component_id: triage
+    kind: log
+    title: router-triage /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: triage}}
+  - id: ev-triage-log
+    component_id: triage
+    kind: log
+    title: router-triage log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: triage, last: 15}}
+  - id: ev-haiku-fields
+    component_id: haiku-api
+    kind: metric
+    title: Turn fields seen at the cheap model
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.field_values, params: {component_id: haiku-api, from_hour: 12, step_min: 15}}
+  - id: ev-haiku-calls
+    component_id: haiku-api
+    kind: metric
+    title: claude-haiku-4-5 calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: haiku-api, from_hour: 12, step_min: 15}}
+  - id: ev-esc-depth
+    component_id: escalations
+    kind: metric
+    title: Escalated turns waiting
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: escalations, from_hour: 12, step_min: 15}}
+  - id: ev-escalate-health
+    component_id: escalate
+    kind: log
+    title: router-escalate /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: escalate}}
+  - id: ev-kb-policy
+    component_id: runbooks
+    kind: log
+    title: "Policy: router plugin routing"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-routing-policy}}
+  - id: ev-provider-status
+    component_id: haiku-api
+    kind: log
+    title: Provider status page
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["All systems operational", "claude-haiku-4-5: normal", "claude-sonnet-4-6: normal"]}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change log (today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["14:38:52", "router-escalate restarted (memory alert cleared)", Dawit]
+          - ["13:20:04", "harbor-adapter release v2", Selam]
+          - ["09:15:30", "haiku lane max_tokens 4096 -> 8192", Dawit]
+        note: Config, flag and release changes, newest first.
+actions:
+  - id: triage-reader-v2
+    component_id: triage
+    title: Switch router-triage to the v2 turn reader
+    description: Decodes turns with schema v2 from the registry. Takes effect on the next turn.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.set_reader, params: {component_id: triage, version: 2}}
+  - id: triage-restart
+    component_id: triage
+    title: Restart router-triage
+    description: Restarts the worker process with the same release and reader.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: triage}}
+  - id: escalate-scale
+    component_id: escalate
+    title: Scale router-escalate to 3 replicas
+    description: More capacity for the escalation lane.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.scale, params: {component_id: escalate, replicas: 3}}
+  - id: harbor-rollback
+    component_id: harbor
+    title: Roll back harbor-adapter
+    description: Back to v1, with the old batch size. The running batch restarts from zero.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: service.rollback, params: {component_id: harbor}}
+  - id: turns-purge
+    component_id: turns
+    title: Purge the agent-turns queue
+    description: Deletes every pending and dead turn. The running batch loses them.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: turns}}

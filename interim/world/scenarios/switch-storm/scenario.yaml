@@ -1,0 +1,239 @@
+# Copperline · Scenario 3: scaling the escalation lane blows the provider budget and the cache. Public half.
+# Virtual t=0 is 11:00. Scale-out and batch at 13:20; page at 15:00; follow-up 15:40; run ends 16:30.
+id: switch-storm
+version: 1.0.0
+world: {id: software/copperline, version: 1.0.0}
+title: The bill that tripled
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding-agent platform (Pi with the model router plugin)
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why the eval batch costs so much more, stop the waste, and leave the router healthy.
+    reporter: hana
+    channel: chat
+    when: "15:00"
+    saw: Since about 13:30 the eval batch costs three times the forecast per task, and hard tasks take twice as long.
+    impact: At this rate the batch runs out of its budget before the 16:30 review, with a third of the tasks still to go.
+    ask: Can you find out where the money is going and stop it without killing the batch?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 6619}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-limit, at: {t_virtual_ms: 0}, effect: {type: api.rate_limit, params: {component_id: sonnet-api, per_min: 20, penalty_min: 1}}}
+  - {id: b-scale, at: {t_virtual_ms: 8400000}, effect: {type: worker.scale, params: {component_id: escalate, replicas: 4}}}
+  - {id: b-surge, at: {t_virtual_ms: 8460000}, effect: {type: store.enqueue, params: {component_id: escalations, count: 900}}}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-hana-followup}}
+personas:
+  - id: hana
+    role: eval-operations
+    display_name: Hana · Eval operations
+    tone: Numbers-first and worried about the budget review.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "A normal hard task this morning: cache read 315k tokens, cache write 148k, input 9.7k, about $0.59. This afternoon the same kind of task writes the cache again and again."}
+      - {id: f-102, text: "The jump starts around 13:30, right when the leaderboard batch went in."}
+      - {id: f-103, text: "I changed the cache TTL flag on the haiku lane at 14:46. Cost was already high before that."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [cache, cost, tokens, example, session]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started]}
+      - {fact_id: f-103, when_asked_about: [ttl, flag, changed, change]}
+    fallback_reply: "I see cost per task and cache numbers in the traces. Cost tripled this afternoon."
+    suggested_questions:
+      - {text: "What does a normal task cost?", about: [cost]}
+      - {text: "When did it start?", about: [when]}
+      - {text: "Did you change anything today?", about: [change]}
+    card:
+      background: Runs eval operations at Copperline. Owns the eval budget.
+      responsibilities: [batch budgets, the cost and reward report for each run, the cache flags]
+      saw:
+        - {at: "14:20", what: "The spend dashboard crossed the forecast for the whole day."}
+        - {at: "15:00", what: "Since about 13:30 the eval batch costs three times the forecast per task, and hard tasks take twice as long.", about: [cost, budget]}
+      knows:
+        - Cached input is cheap; writing the cache again is what makes a turn expensive.
+      normal:
+        - A hard task costs between 30 cents and a dollar.
+        - Most of a hard task's input is read from the cache.
+      relationships:
+        - {person: dawit, note: "owns the router plugin and its scaling"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Platform (router plugin)
+    tone: Helpful and fast; proud of the scale-out.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "I scaled router-escalate from 1 to 4 replicas at 13:20 so the leaderboard batch would finish in time."}
+      - id: f-202
+        text: >-
+          Each router-escalate replica keeps its own copy of the provider's per-minute budget. With four replicas
+          they send four times what the provider allows, the provider answers 429, and the router fails the turn
+          over to another session start, which writes the whole prompt cache again. Moving the limiter to the
+          shared budget keeps all four replicas inside the limit.
+        requires_evidence_ids: [ev-sonnet-limits]
+      - {id: f-203, text: "Scaling back to one replica would also stop it, but the batch would not finish by 16:30."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [scale, scaled, replicas, deploy, change]}
+      - {fact_id: f-202, when_asked_about: ["429", limit, limiter, budget, rate]}
+      - {fact_id: f-203, when_asked_about: [one, back, down, finish]}
+    fallback_reply: "The escalation lane is busy today. Which number are you looking at?"
+    suggested_questions:
+      - {text: "Did the router change today?", about: [change]}
+      - {text: "Why is the provider sending 429s?", about: ["429"]}
+      - {text: "Can we just scale back down?", about: [down]}
+    card:
+      background: Platform engineer at Copperline for two years. Wrote and owns the router plugin for Pi.
+      responsibilities: [the router plugin's two lanes, capacity for the eval batches]
+      saw:
+        - {at: "13:20", what: "Scaled the escalation lane out for the leaderboard batch."}
+      knows:
+        - The escalation lane keeps within the provider's per-minute budget with a limiter.
+        - The limiter can count per process or against one shared budget.
+      normal:
+        - One escalation replica handles a normal day.
+      relationships:
+        - {person: hana, note: "owns the eval budget"}
+evidence:
+  - id: ev-msg-scale
+    component_id: escalate
+    kind: message
+    title: "#platform"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: "#platform", text: "router-escalate scaled 1 -> 4 replicas for the leaderboard batch (900 hard turns queued)."}}
+  - id: ev-msg-hana
+    component_id: harbor
+    kind: message
+    title: Hana · Eval operations
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Hana · Eval operations
+        text: "Since about 13:30 the eval batch costs three times the forecast per task, and hard tasks take twice as long. Budget review at 16:30."
+  - id: ev-msg-hana-followup
+    component_id: harbor
+    kind: message
+    title: Hana · Eval operations (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Hana · Eval operations", text: "Another $40 in the last half hour. Please tell me it is fixed."}}
+  - id: ev-cost-table
+    component_id: traces
+    kind: table_sample
+    title: Cost per hard task (from router traces)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [window, cache_read_tokens, cache_write_tokens, input_tokens, cost_usd]
+        rows: [["09:00-13:00 (median)", "315000", "148000", "9700", "0.59"], ["13:30-15:00 (median)", "120000", "610000", "11200", "1.84"]]
+        note: Medians over hard tasks. A cache write costs more than a cache read of the same tokens.
+  - id: ev-sonnet-limits
+    component_id: sonnet-api
+    kind: metric
+    title: Strong model rate limit
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.limits, params: {component_id: sonnet-api}}
+  - id: ev-sonnet-calls
+    component_id: sonnet-api
+    kind: metric
+    title: Strong model calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: sonnet-api, from_hour: 12, step_min: 15}}
+  - id: ev-escalate-log
+    component_id: escalate
+    kind: log
+    title: router-escalate log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: escalate, last: 15}}
+  - id: ev-escalate-health
+    component_id: escalate
+    kind: log
+    title: router-escalate /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: escalate}}
+  - id: ev-esc-depth
+    component_id: escalations
+    kind: metric
+    title: Escalated turns waiting
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: escalations, from_hour: 12, step_min: 15}}
+  - id: ev-haiku-calls
+    component_id: haiku-api
+    kind: metric
+    title: claude-haiku-4-5 calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: haiku-api, from_hour: 12, step_min: 15}}
+  - id: ev-kb-cache
+    component_id: runbooks
+    kind: log
+    title: "FAQ: prompt caching and what it costs"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-cache-billing}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change log (today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["14:46:05", "flag prompt_cache_ttl: 5m -> 1h for the haiku lane", Hana]
+          - ["13:20:30", "router-escalate replicas 1 -> 4", Dawit]
+          - ["10:02:37", "harbor-adapter batch size 40 -> 60", Selam]
+        note: Config, flag and release changes, newest first.
+actions:
+  - id: escalate-shared-limiter
+    component_id: escalate
+    title: Use the shared rate limiter in router-escalate
+    description: All replicas count against one provider budget instead of one budget each.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.set_limiter, params: {component_id: escalate, scope: shared}}
+  - id: escalate-scale-down
+    component_id: escalate
+    title: Scale router-escalate to 1 replica
+    description: Back to normal capacity. The batch will not finish by 16:30.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.scale, params: {component_id: escalate, replicas: 1}}
+  - id: escalate-restart
+    component_id: escalate
+    title: Restart router-escalate
+    description: Restarts every replica with the same settings.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: escalate}}
+  - id: sonnet-rotate-key
+    component_id: sonnet-api
+    title: Rotate the provider API key
+    description: Issues a new key; the old one keeps working for 10 minutes.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: api.rotate_key, params: {component_id: sonnet-api, grace_min: 10}}
+  - id: escalations-purge
+    component_id: escalations
+    title: Purge the escalation queue
+    description: Deletes every waiting hard turn. Those tasks score zero.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: escalations}}

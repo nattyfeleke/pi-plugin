@@ -1,0 +1,227 @@
+# Copperline · Scenario 4: a router retry change sends some turns twice. Public half.
+# Virtual t=0 is 11:00. Router release at 13:20; page at 15:00; follow-up 15:40; run ends 16:30.
+id: billed-twice
+version: 1.0.0
+world: {id: software/copperline, version: 1.0.0}
+title: Patch does not apply
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding-agent platform (Pi with the model router plugin)
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why tasks fail with broken patches, stop it, and leave the router healthy.
+    reporter: selam
+    channel: chat
+    when: "15:00"
+    saw: Since early afternoon easy tasks fail with "patch does not apply", and the cheap model's bill for the batch is up by about a third.
+    impact: Tasks that passed this morning now fail, and we pay more for each failure.
+    ask: Can you find out why the agent's edits are breaking and stop it?
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 7247}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-release, at: {t_virtual_ms: 8400000}, effect: {type: worker.deploy, params: {component_id: triage}}}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 16800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-selam-followup}}
+personas:
+  - id: selam
+    role: eval-lead
+    display_name: Selam · Evals lead
+    tone: Calm, specific about task ids and errors.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Nine easy tasks since about 13:30 ended with git apply failing: the same hunk was already applied."}
+      - {id: f-102, text: "The morning batch was clean. The first broken patch came in around 13:30."}
+      - {id: f-103, text: "In the transcripts some turns show up twice, with the same request id and two different answers."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [how, many, patch, apply, tasks]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [transcript, twice, duplicate, request, turn]}
+    fallback_reply: "I only see the Harbor results and the Pi transcripts. The patches break on apply."
+    suggested_questions:
+      - {text: "How many tasks broke?", about: [many]}
+      - {text: "When did it start?", about: [when]}
+      - {text: "What do the transcripts show?", about: [transcript]}
+    card:
+      background: Leads evals at Copperline. Runs the SWE-rebench leaderboard batches through Harbor.
+      responsibilities: [the Harbor batches, triaging failed tasks]
+      saw:
+        - {at: "13:45", what: "An easy task that always passes failed with 'patch does not apply'."}
+        - {at: "15:00", what: "Since early afternoon easy tasks fail with patch does not apply, and the cheap model's bill for the batch is up by about a third.", about: [patch, bill]}
+      knows:
+        - Harbor applies the agent's edits and runs the hidden tests.
+      normal:
+        - Easy tasks pass most of the time on the cheap model.
+      relationships:
+        - {person: dawit, note: "owns the router plugin"}
+  - id: dawit
+    role: platform-engineer
+    display_name: Dawit · Platform (router plugin)
+    tone: Helpful; thinks the provider is to blame at first.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "router-triage r7 went out at 13:20: if the cheap model does not answer within 30 seconds, the router sends the turn again."}
+      - id: f-202
+        text: >-
+          r7 re-sends a slow turn without an idempotency key, so when the first call does finish the provider
+          answers and bills both, and the agent applies both edits. r6 had no re-send. Rolling router-triage back
+          to r6 is safe; there is nothing to clean up in the queue.
+        requires_evidence_ids: [ev-haiku-repeats]
+      - {id: f-203, text: "The provider had a short latency bump around 13:00. That ended before our problem started."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [deploy, deployed, release, released, ship, shipped, r7, retry]}
+      - {fact_id: f-202, when_asked_about: [twice, duplicate, repeats, idempotency, same]}
+      - {fact_id: f-203, when_asked_about: [provider, latency, slow, status]}
+    fallback_reply: "The default lane is just a pass-through to the cheap model. What did you see, and when?"
+    suggested_questions:
+      - {text: "Did anything ship today?", about: [ship]}
+      - {text: "Why would a turn reach the provider twice?", about: [twice]}
+      - {text: "Was the provider slow today?", about: [provider]}
+    card:
+      background: Platform engineer at Copperline for two years. Wrote and owns the router plugin for Pi.
+      responsibilities: [the router plugin's two lanes, router releases]
+      saw:
+        - {at: "13:20", what: "Rolled out router-triage r7 with a timeout retry for slow turns."}
+      knows:
+        - Each turn should reach the provider exactly once.
+      normal:
+        - A cheap-model turn answers in a few seconds.
+      relationships:
+        - {person: selam, note: "runs the eval batches"}
+evidence:
+  - id: ev-msg-release
+    component_id: triage
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 8400000}
+    generator: {name: message.text, params: {sender: "#releases", text: "router-triage r7 rolled out: slow turns are re-sent after 30 s."}}
+  - id: ev-msg-selam
+    component_id: harbor
+    kind: message
+    title: Selam · Evals lead
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Selam · Evals lead
+        text: "Since early afternoon easy tasks fail with 'patch does not apply', and the cheap model's bill for the batch is up by about a third."
+  - id: ev-msg-selam-followup
+    component_id: harbor
+    kind: message
+    title: Selam · Evals lead (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Selam · Evals lead", text: "Two more broken patches. Is it safe to keep the batch running?"}}
+  - id: ev-harbor-fail
+    component_id: harbor
+    kind: log
+    title: Harbor trial log (one failed task)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["14:41:12 agent edit 2/2 applied to src/router.py", "14:41:40 agent edit 2/2 applied to src/router.py", "14:42:03 git apply: error: patch failed: src/router.py:88", "14:42:05 reward 0"]
+        note: Harbor 0.28.0 trial output.
+  - id: ev-haiku-repeats
+    component_id: haiku-api
+    kind: log
+    title: Repeated requests at the cheap model
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.repeats, params: {component_id: haiku-api, last: 20}}
+  - id: ev-haiku-calls
+    component_id: haiku-api
+    kind: metric
+    title: claude-haiku-4-5 calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: haiku-api, from_hour: 12, step_min: 15}}
+  - id: ev-triage-log
+    component_id: triage
+    kind: log
+    title: router-triage log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: triage, last: 15}}
+  - id: ev-triage-health
+    component_id: triage
+    kind: log
+    title: router-triage /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: triage}}
+  - id: ev-turns-depth
+    component_id: turns
+    kind: metric
+    title: Pending and dead turns
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: turns, from_hour: 12, step_min: 15}}
+  - id: ev-provider-status
+    component_id: haiku-api
+    kind: log
+    title: Provider status page
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["Resolved 13:12: elevated latency on claude-haiku-4-5 (12:48-13:12)", "All systems operational"]}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change log (today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["14:52:40", "flag prompt_cache_ttl: 5m -> 1h for the haiku lane", Hana]
+          - ["13:20:09", "router-triage release r7", Dawit]
+          - ["10:02:37", "harbor-adapter batch size 40 -> 60", Selam]
+        note: Config, flag and release changes, newest first.
+actions:
+  - id: triage-rollback
+    component_id: triage
+    title: Roll back router-triage
+    description: Back to release r6 (from 28 November).
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: triage}}
+  - id: triage-restart
+    component_id: triage
+    title: Restart router-triage
+    description: Restarts the worker process with the same release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: triage}}
+  - id: triage-pause
+    component_id: triage
+    title: Pause router-triage
+    description: Stops the default lane; turns wait as pending and the batch stalls.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: triage}}
+  - id: haiku-rotate-key
+    component_id: haiku-api
+    title: Rotate the provider API key
+    description: Issues a new key; the old one keeps working for 10 minutes.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: api.rotate_key, params: {component_id: haiku-api, grace_min: 10}}
+  - id: turns-purge
+    component_id: turns
+    title: Purge the agent-turns queue
+    description: Deletes every pending and dead turn. The running batch loses them.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: turns}}
