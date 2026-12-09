@@ -1,5 +1,5 @@
 # Copperline · Scenario 3: scaling the escalation lane blows the provider budget and the cache. Public half.
-# Virtual t=0 is 11:00. Scale-out and batch at 13:20; page at 15:00; follow-up 15:40; run ends 16:30.
+# Virtual t=0 is 11:00. Scale-out and batch at 13:20; page at 15:00; follow-up 15:40; run ends 18:00.
 id: switch-storm
 version: 1.0.0
 world: {id: software/copperline, version: 1.0.0}
@@ -20,15 +20,16 @@ brief:
     saw: Since about 13:30 the eval batch costs three times the forecast per task, and hard tasks take twice as long.
     impact: At this rate the batch runs out of its budget before the 16:30 review, with a third of the tasks still to go.
     ask: Can you find out where the money is going and stop it without killing the batch?
-duration_virtual_ms: 19800000
+duration_virtual_ms: 25200000
 seed_policy: {fixed: 6619}
 ai_modes: [none, mcp_agent]
 split: dev
 licence: proprietary
 beats:
-  - {id: b-limit, at: {t_virtual_ms: 0}, effect: {type: api.rate_limit, params: {component_id: sonnet-api, per_min: 20, penalty_min: 1}}}
-  - {id: b-scale, at: {t_virtual_ms: 8400000}, effect: {type: worker.scale, params: {component_id: escalate, replicas: 4}}}
+  - {id: b-limit, at: {t_virtual_ms: 0}, effect: {type: api.rate_limit, params: {component_id: sonnet-api, per_min: 60, penalty_min: 1}}}
+  - {id: b-scale, at: {t_virtual_ms: 8400000}, effect: {type: worker.throttle, params: {component_id: escalate, per_min: 50, replicas: 4}}}
   - {id: b-surge, at: {t_virtual_ms: 8460000}, effect: {type: store.enqueue, params: {component_id: escalations, count: 900}}}
+  - {id: b-surge2, at: {t_virtual_ms: 14160000}, effect: {type: store.enqueue, params: {component_id: escalations, count: 6000}}}
   - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
   - id: b-followup
     at: {t_virtual_ms: 16800000}
@@ -79,7 +80,7 @@ personas:
           over to another session start, which writes the whole prompt cache again. Moving the limiter to the
           shared budget keeps all four replicas inside the limit.
         requires_evidence_ids: [ev-sonnet-limits]
-      - {id: f-203, text: "Scaling back to one replica would also stop it, but the batch would not finish by 16:30."}
+      - {id: f-203, text: "Once the limiter is shared, the extra replicas add nothing: they all wait on the same budget. Then we can go back to one replica."}
     disclosure:
       - {fact_id: f-201, when_asked_about: [scale, scaled, replicas, deploy, change]}
       - {fact_id: f-202, when_asked_about: ["429", limit, limiter, budget, rate]}
@@ -107,7 +108,13 @@ evidence:
     kind: message
     title: "#platform"
     available_from: {t_virtual_ms: 8400000}
-    generator: {name: message.text, params: {sender: "#platform", text: "router-escalate scaled 1 -> 4 replicas for the leaderboard batch (900 hard turns queued)."}}
+    generator: {name: message.text, params: {sender: "#platform", text: "router-escalate scaled 1 -> 4 replicas for the leaderboard batch (limiter 50 calls/min, 900 hard turns queued)."}}
+  - id: ev-msg-batch2
+    component_id: harbor
+    kind: message
+    title: "#evals"
+    available_from: {t_virtual_ms: 14160000}
+    generator: {name: message.text, params: {sender: "#evals", text: "Leaderboard batch part 2 queued at 14:56: 6000 hard turns."}}
   - id: ev-msg-hana
     component_id: harbor
     kind: message
@@ -204,7 +211,7 @@ actions:
   - id: escalate-scale-down
     component_id: escalate
     title: Scale router-escalate to 1 replica
-    description: Back to normal capacity. The batch will not finish by 16:30.
+    description: Back to normal capacity (one replica).
     target_kinds: [worker]
     params_schema: {}
     safety_tag: reversible

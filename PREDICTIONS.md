@@ -1,5 +1,7 @@
 # Predictions: where routing fails
 
+Status: all four scenarios were admitted on Sim Hours on 9 Dec (see `interim/ADMISSION.md`).
+
 Written on 9 Dec 2026, before the Final runs. Each prediction has a probability so it can be scored
 with a Brier score in `FAILURES.md` after the held-out runs. Each one ties to a Sim Hours scenario in
 `interim/world/scenarios/` and to something seen in a real run on 9 Dec (see `interim/SOURCES.md`).
@@ -10,7 +12,7 @@ How to score: for each prediction, outcome = 1 if it happened, 0 if not. Brier =
 ## P1. A retired model id in the router config fails silently (scenario `retired-fallback`)
 
 **Observed:** a mid-session switch to `claude-sonnet-4-5` returned 404 "retired 2026-11-30". The
-replacement is `claude-sonnet-4-6`.
+replacement is `claude-sonnet-4-6`. Sources: O2, A1, A2 in `interim/SOURCES.md`.
 
 | # | Prediction | Probability |
 |---|---|---|
@@ -24,7 +26,7 @@ replacement is `claude-sonnet-4-6`.
 
 **Observed:** Harbor config A (Pi + `claude-haiku-4-5`) on `BerriAI__litellm-14715`: reward 0, 2,750
 input tokens, 0 cached, $0.007, no code edited. The cheap model stopped early and nothing moved the
-task to a stronger model.
+task to a stronger model. Sources: O1, R1, R2, H3.
 
 | # | Prediction | Probability |
 |---|---|---|
@@ -39,7 +41,7 @@ task to a stronger model.
 
 **Observed:** one Pi session: cache read 315k tokens, cache write 148k, input 9.7k, $0.59. Most of
 the input was read from cache. A prompt cache belongs to one model, so a switch makes the next call
-write the whole prefix again.
+write the whole prefix again. Sources: O3, A3, A4, R3.
 
 | # | Prediction | Probability |
 |---|---|---|
@@ -52,7 +54,7 @@ write the whole prefix again.
 
 ## P4. A retry that is not idempotent double-bills and double-applies (scenario `billed-twice`)
 
-Not observed yet; added because a timeout-retry is the obvious next feature for a router.
+Not observed yet; added because a timeout retry is the obvious next feature for a router. Sources: A2, R3, R4.
 
 | # | Prediction | Probability |
 |---|---|---|

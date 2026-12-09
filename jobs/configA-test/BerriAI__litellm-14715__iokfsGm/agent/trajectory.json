@@ -1,0 +1,63 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a257d3-3100-7777-9644-74f5822d8d33",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "anthropic/claude-haiku-4-5"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-08T22:43:08.284Z",
+      "source": "user",
+      "message": "[Bug]: Connection to gemini-2.5-flash-image-preview failed\n\n\n### What happened?\n\nAfter I added the gemini-2.5-flash-image-preview model to the Vertex provider, a 400 error occurred when testing the connection\n\n<img width=\"3192\" height=\"1228\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e62b98e7-604c-4abf-9e37-55a448d1e545\" />\n\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n\nstack trace: Traceback (most recent call last):\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/vertex_ai/gemini/vertex_and_google_ai_studio_gemini.py\", line 1697, in async_completion\n    response = await client.post(\n               ^^^^^^^^^^^^^^^^^^\n        api_base, headers=headers, json=cast(dict, request_body)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )  # type: ignore\n    ^\n  File \"/usr/lib/python3.13/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 190, in async_wrapper\n    result = await func(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 324, in post\n    raise e\n  File \"/usr/lib/python3.13/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 280, in post\n    response.raise_for_status()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.13/site-packages/httpx/_models.py\", line 829, in raise_for_status\n    raise HTTPStatusErro\n\n```\n\nCan anyone tell me why this happens?\n\n\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0\n\n### Twitter / LinkedIn details\n\n_No response_\n\n### Relevant log output\n\n```shell\n\n```\n\n### Are you a ML Ops Team?\n\nNo\n\n### What LiteLLM version are you on ?\n\n1.76.0 \n\n### Twitter / LinkedIn details\n\n_No response_",
+      "extra": {
+        "pi_event_id": "34121cbe",
+        "pi_parent_id": "27ece546"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-08T22:43:31.622Z",
+      "source": "agent",
+      "model_name": "anthropic/claude-haiku-4-5",
+      "message": "This error indicates that **the Vertex AI API is rejecting the request as incompatible with the `gemini-2.5-flash-image-preview` model**. Here are the most likely causes:\n\n## Common Causes:\n\n1. **Model name/format issue**: The exact model name or how it's being referenced might be incorrect. Check:\n   - Is it `gemini-2.5-flash-image-preview` or `gemini-2.0-flash-exp` or another variant?\n   - Vertex AI model naming: `projects/{project-id}/locations/{location}/publishers/google/models/{model-id}`\n\n2. **Region/availability**: The model might not be available in your region. `gemini-2.5-flash-image-preview` is likely an experimental/preview model with limited availability.\n\n3. **Request format mismatch**: The model might have specific requirements for the API request that LiteLLM isn't handling correctly for this particular model variant.\n\n4. **Access/permissions**: You might not have access to this preview model in your Vertex AI project.\n\n## Troubleshooting Steps:\n\n1. **Check model availability in Vertex AI**:\n   ```bash\n   gcloud ai models list --location=us-central1\n   ```\n\n2. **Verify the exact model ID** - Try using a different naming format or check Vertex AI documentation for the correct model identifier\n\n3. **Test directly with Vertex AI API** to confirm the model works independently of LiteLLM\n\n4. **Try a stable model** like `gemini-2.0-flash` to confirm your Vertex AI setup works\n\n5. **Check LiteLLM version** - You're on 1.76.0; consider updating to the latest version which may have fixes for this model\n\n## Recommendation:\n\nIf this is a preview model, you may need to file an issue with **[LiteLLM's GitHub repository](https://github.com/BerriAI/litellm)** with:\n- Your exact model name\n- Region/location\n- Request payload that fails\n- Whether it works directly with Google's SDK\n\nWould you like help debugging your specific setup further?",
+      "reasoning_content": "The user is reporting a bug with LiteLLM where they're getting a 400 error when trying to use the `gemini-2.5-flash-image-preview` model with the Vertex AI provider.\n\nThe error message is:\n```\nlitellm.BadRequestError: VertexAIException BadRequestError - {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"The request is not supported by this model.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n```\n\nThis is a Vertex AI API error saying \"The request is not supported by this model.\" This could be for several reasons:\n\n1. The model name might be incorrect or not available in their region\n2. They might not have access to this model\n3. The model might have specific requirements for the API request format\n4. The request parameters might not be compatible with this model\n\nLooking at the error, it's coming from the Vertex AI Gemini implementation in LiteLLM. The error suggests that either:\n- The model `gemini-2.5-flash-image-preview` doesn't exist in their Vertex AI project\n- The request being sent doesn't match what the model expects\n- There's an issue with how the model name is being formatted\n\nHowever, I should note that this appears to be an issue to report to the LiteLLM repository, not something I can directly fix. But I can help diagnose the issue. Let me check if there's any LiteLLM code in the current environment that I can examine.",
+      "metrics": {
+        "prompt_tokens": 2750,
+        "completion_tokens": 857,
+        "cached_tokens": 0,
+        "cost_usd": 0.007035,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 356,
+          "pi_total_tokens": 3607
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "5db94ecc",
+        "pi_parent_id": "34121cbe",
+        "provider": "anthropic",
+        "api": "anthropic-messages",
+        "response_id": "msg_011Chq4qWXhJyuN6NdGuLwKt",
+        "response_model": "claude-haiku-4-5-20251001",
+        "stop_reason": "stop",
+        "raw_stop_reason": "end_turn"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 2750,
+    "total_completion_tokens": 857,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0.007035,
+    "total_steps": 2,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 356,
+      "pi_total_tokens": 3607
+    }
+  }
+}
