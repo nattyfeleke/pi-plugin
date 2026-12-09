@@ -1,6 +1,19 @@
 # Predictions: where routing fails
 
-Status: all four scenarios were admitted on Sim Hours on 9 Dec (see `interim/ADMISSION.md`).
+Status: all four incidents were admitted on Sim Hours on 9 Dec (see `interim/ADMISSION.md`).
+Committed before Wednesday 9 Dec 2026, 20:00 UTC; not to be edited after. Scored on Saturday against
+`FAILURES.md` with a Brier score (B1 in `interim/SOURCES.md`).
+
+## The headline: probability that my own plugin causes each incident this week
+
+| Incident | P(my plugin causes it in tuning or held-out runs) | Why, from what I know about my plugin today |
+|---|---|---|
+| `never-escalated` | **0.55** | My step-up rule is the least tested part. In config A I already saw Haiku give up on a hard task (litellm-14715, $0.007, no edit) with nothing escalating. Any escalation signal that depends on a field or heuristic I have not checked end to end can silently fall back to the cheap model. |
+| `switch-storm` (cache-loss part) | **0.30** | Every mid-task switch rebuilds the prompt cache on the new model (my Pi session read 315k tokens from cache). Unless I cap switches per session, the Best config will pay this. The per-replica limiter part is unlikely because I run one Pi process at a time. |
+| `retired-fallback` | **0.15** | I hit the 404 on `claude-sonnet-4-5` myself and moved to `claude-sonnet-4-6`, so the main config is fixed. The risk left is a second config file or an old default in the policy that still names the retired id. |
+| `billed-twice` | **0.05** | My plugin has no timeout retry; Pi and the provider SDK handle retries. It only happens if I add a re-send without an idempotency key this week. |
+
+The detailed, measurable predictions below feed `FAILURES.md`.
 
 Written on 9 Dec 2026, before the Final runs. Each prediction has a probability so it can be scored
 with a Brier score in `FAILURES.md` after the held-out runs. Each one ties to a Sim Hours scenario in

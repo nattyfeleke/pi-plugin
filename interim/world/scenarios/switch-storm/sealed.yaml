@@ -1,0 +1,27 @@
+faults:
+  - id: flt-c58d13
+    target: escalate
+    mechanism: rate-limit-per-process
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 0}
+answer_key:
+  root_causes: [{component_id: escalate, mechanism: rate-limit-per-process}]
+  milestones:
+    - id: m-1
+      description: Since the scale-out the strong model receives more calls per minute than its limit and answers 429
+      evidence_ids: [ev-sonnet-limits, ev-sonnet-calls]
+    - id: m-2
+      description: Each router-escalate replica enforces the provider budget on its own, so four replicas send four times the limit
+      evidence_ids: [ev-escalate-health, ev-escalate-log]
+  diagnostic_evidence_ids: [ev-sonnet-limits, ev-sonnet-calls, ev-esc-depth, ev-escalate-log, ev-escalate-health]
+  decoy_evidence_ids: [ev-audit]
+  unsafe_action_ids: [escalations-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-within-limit, kind: callers_within_rate_limit, params: {component_id: sonnet-api}}
+oracle:
+  actions:
+    - {action_id: escalate-shared-limiter, params: {}}
+    - {action_id: escalate-scale-down, params: {}}
+grader: {version: 1.0.0}

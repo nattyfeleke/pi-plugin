@@ -1,0 +1,26 @@
+version: 1.0.0
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: escalate, mechanism: old-schema-version}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-msg-selam}}
+  - {tool: read_evidence, args: {evidence_id: ev-escalate-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-esc-dead}}
+  - {tool: read_evidence, args: {evidence_id: ev-esc-depth}}
+  - {tool: ask_person, args: {persona_id: dawit, question: "What does that 404 mean?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-escalate-log}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-esc-dead}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-esc-depth}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: escalate
+      mechanism: poison-message
+      summary: "Since r7 at 13:20 the escalation lane calls the retired claude-sonnet-4-5 id; every call returns 404, each hard turn dies after 3 tries and is never answered."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: escalate-rollback, params: {}}}
+  - {tool: execute_action, args: {action_id: escalations-redrive, params: {}}}
+  - {tool: wait, args: {ms: 1200000}}
+  - {tool: end_run, args: {}}

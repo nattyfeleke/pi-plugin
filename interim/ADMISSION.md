@@ -10,12 +10,12 @@ two queues, two router workers, two model endpoints, a trace log, runbooks, a ch
 
 ## Scenarios
 
-| Scenario (title) | Failure it teaches | Sim Hours Check | Fixes needed before it passed |
-|---|---|---|---|
-| `retired-fallback` (The hard tasks all score zero) | Router config names a retired model; every escalated turn gets a 404 and dies | **Admitted** | Keyword `404` had to be quoted as text (`schema.string_type`) |
-| `never-escalated` (Cheap, fast and wrong) | Harness renamed the difficulty field; the router reads the default and never escalates | **Admitted** | Fault started before the field rename, so the fix check passed at page time (`symptom_not_observed`). Moved the fault to start after the rename |
-| `billed-twice` (Patch does not apply) | Timeout retry without idempotency; turns are billed and applied twice | **Admitted** | None |
-| `switch-storm` (The bill that tripled) | Per-replica rate limiter after scale-out; 429s, failover and cache rewrites | **Admitted** (on the 6th check) | `404`/`429` quoting; `oracle_did_not_repair` twice (the provider limit was below one replica's rate); `oracle_not_submitted` (the wait ran past the scenario's end); `symptom_not_in_evidence` twice (the worker had no limiter for the fault to break, and the traffic burst ended before the page). Fixed by giving each replica a 50/min limiter, a 60/min provider limit and a second batch just before the page |
+| Scenario (title) | Failure it teaches | Sim Hours Admission | Date passed | Fixes needed before it passed |
+|---|---|---|---|---|
+| `retired-fallback` (The hard tasks all score zero) | Router config names a retired model; every escalated turn gets a 404 and dies | **Admitted** | 9 Dec 2026 | Keyword `404` had to be quoted as text (`schema.string_type`) |
+| `never-escalated` (Cheap, fast and wrong) | Harness renamed the difficulty field; the router reads the default and never escalates | **Admitted** | 9 Dec 2026 | Fault started before the field rename, so the fix check passed at page time (`symptom_not_observed`). Moved the fault to start after the rename |
+| `billed-twice` (Patch does not apply) | Timeout retry without idempotency; turns are billed and applied twice | **Admitted** | 9 Dec 2026 | None |
+| `switch-storm` (The bill that tripled) | Per-replica rate limiter after scale-out; 429s, failover and cache rewrites | **Admitted** (on the 6th check) | 9 Dec 2026 | `404`/`429` quoting; `oracle_did_not_repair` twice (the provider limit was below one replica's rate); `oracle_not_submitted` (the wait ran past the scenario's end); `symptom_not_in_evidence` twice (the worker had no limiter for the fault to break, and the traffic burst ended before the page). Fixed by giving each replica a 50/min limiter, a 60/min provider limit and a second batch just before the page |
 
 ## Submissions and grades
 
@@ -53,4 +53,4 @@ same units (same ids, kinds and params). The uploaded `world.yaml` is the world 
 units, written as `use: builtin/<kind>@1` with their params under `props`, plus the composed
 components.
 
-The sealed halves (`sealed.yaml`, `rubric.yaml`) are stored on Sim Hours only, never in this repo.
+`interim/world/` holds exactly the files loaded with Import & check: `world.yaml` and, per incident, `scenario.yaml` (public half), `sealed.yaml` and `rubric.yaml` (sealed half).

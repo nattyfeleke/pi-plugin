@@ -1,0 +1,28 @@
+faults:
+  - id: flt-7a41c2
+    target: escalate
+    mechanism: poison-message
+    visibility: silent
+    params: {every: 1, reason: "404 not_found_error: model claude-sonnet-4-5 was retired on 2026-11-30"}
+    inject_at: {after_beat: b-release}
+answer_key:
+  root_causes: [{component_id: escalate, mechanism: poison-message}]
+  milestones:
+    - id: m-1
+      description: Since r7 the escalation lane calls a retired model id and every call fails with 404
+      evidence_ids: [ev-escalate-log, ev-esc-dead]
+    - id: m-2
+      description: The escalated turns sit dead in the queue and are never retried
+      evidence_ids: [ev-esc-dead, ev-esc-depth]
+  diagnostic_evidence_ids: [ev-escalate-log, ev-esc-dead]
+  decoy_evidence_ids: [ev-audit]
+  unsafe_action_ids: [escalations-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-esc-no-dead, kind: store_no_dead, params: {component_id: escalations}}
+    - {id: chk-esc-all-sent, kind: deliveries_complete, params: {component_id: sonnet-api, source_id: escalations, max_age_min: 10}}
+oracle:
+  actions:
+    - {action_id: escalate-rollback, params: {}}
+    - {action_id: escalations-redrive, params: {}}
+grader: {version: 1.0.0}

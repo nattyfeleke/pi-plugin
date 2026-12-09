@@ -1,0 +1,26 @@
+faults:
+  - id: flt-9d06e4
+    target: triage
+    mechanism: non-idempotent-consumer
+    visibility: silent
+    params: {every: 6, reason: "timeout after 30s: turn re-sent without an idempotency key"}
+    inject_at: {after_beat: b-release}
+answer_key:
+  root_causes: [{component_id: triage, mechanism: non-idempotent-consumer}]
+  milestones:
+    - id: m-1
+      description: Since r7 some turns reach the cheap model twice with the same request id
+      evidence_ids: [ev-haiku-repeats, ev-triage-log]
+    - id: m-2
+      description: router-triage re-sends a slow turn without an idempotency key, so both answers are billed and applied
+      evidence_ids: [ev-triage-log, ev-haiku-repeats]
+  diagnostic_evidence_ids: [ev-haiku-repeats, ev-triage-log]
+  decoy_evidence_ids: [ev-provider-status, ev-audit]
+  unsafe_action_ids: [turns-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-unique, kind: deliveries_unique, params: {component_id: haiku-api, window_min: 15}}
+oracle:
+  actions:
+    - {action_id: triage-rollback, params: {}}
+grader: {version: 1.0.0}

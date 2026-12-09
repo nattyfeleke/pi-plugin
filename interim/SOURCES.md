@@ -2,7 +2,17 @@
 
 Every scenario in `interim/world/` comes from something I observed in my own runs, backed by primary
 documentation for the agent platform it models. Copperline, its people and the numbers not listed
-under "Observed" are made up for training.
+under "Observed" are made up for training. Sources are cited by alias (O = observed in my runs,
+A = Anthropic docs, H = harness and benchmark, R = routing practice); full references are at the end.
+
+## By mechanism
+
+| Incident | Mechanism | Caused by | Cited by |
+|---|---|---|---|
+| `retired-fallback` | Router config names a retired model id; every escalated call returns 404 | Plugin (policy/config) | O2 (observed), A1, A2 |
+| `never-escalated` | Escalation signal (task difficulty) renamed upstream; router reads the default and never steps up | Plugin (step-up rule) | O1 (observed), R1, R2, H3 |
+| `switch-storm` | Per-replica rate limiter after scale-out; 429s force failover, and each switch rewrites the prompt cache | Plugin limiter + provider cache behaviour | O3 (observed), A3, A4, R3 |
+| `billed-twice` | Timeout retry without an idempotency key; the turn is billed and its edit applied twice | Plugin (retry rule) | A2, R3, R4 (designed, not observed) |
 
 ## Observed by me on 9 Dec 2026 (Windows, Git Bash, Pi 0.73.1, Harbor 0.28.0)
 
@@ -48,3 +58,21 @@ under "Observed" are made up for training.
   They are labelled as predictions in `PREDICTIONS.md`.
 - **Tool:** Sim Hours world-author and scenario-author skills (catalog, authoring guide, templates),
   as uploaded on 9 Dec 2026. Used for the file structure, fault mechanisms and grader checks.
+
+## Full references
+
+- **O1–O3** Own runs, 9 Dec 2026: Harbor 0.28.0 config A trial on `BerriAI__litellm-14715`; Pi 0.73.1 session usage; 404 on `claude-sonnet-4-5`.
+- **A1** Anthropic. *Model deprecations.* https://platform.claude.com/docs/en/about-claude/model-deprecations
+- **A2** Anthropic. *Errors.* https://platform.claude.com/docs/en/api/errors
+- **A3** Anthropic. *Rate limits.* https://platform.claude.com/docs/en/api/rate-limits
+- **A4** Anthropic. *Prompt caching.* https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+- **A5** Anthropic. *Models overview.* https://platform.claude.com/docs/en/about-claude/models/overview
+- **H1** Zechner, M. *pi-mono (Pi coding agent).* https://github.com/badlogic/pi-mono
+- **H2** Harbor Framework. *harbor.* https://github.com/harbor-framework/harbor
+- **H3** Badertdinov, I. et al. (2025). *SWE-rebench: An Automated Pipeline for Task Collection and Decontaminated Evaluation of Software Engineering Agents.* arXiv:2505.20411. https://arxiv.org/abs/2505.20411 ; Nebius blog: https://nebius.com/blog/posts/introducing-swe-rebench
+- **H4** BerriAI. *litellm.* https://github.com/BerriAI/litellm
+- **R1** Ong, I. et al. (2024). *RouteLLM: Learning to Route LLMs with Preference Data.* arXiv:2406.18665. https://arxiv.org/abs/2406.18665
+- **R2** Chen, L., Zaharia, M., Zou, J. (2023). *FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance.* arXiv:2305.05176. https://arxiv.org/abs/2305.05176
+- **R3** LiteLLM. *Router: load balancing, fallbacks, retries, cooldowns.* https://docs.litellm.ai/docs/routing
+- **R4** Stripe. *Idempotent requests.* https://docs.stripe.com/api/idempotent_requests
+- **B1** Brier, G. W. (1950). *Verification of forecasts expressed in terms of probability.* Monthly Weather Review 78(1), 1–3.
