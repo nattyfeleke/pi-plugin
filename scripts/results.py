@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ["A", "B", "best"]
-ID_RE = re.compile(r"[A-Za-z0-9_.\-]+__[A-Za-z0-9_.\-]+-\d+")
+ID_RE = re.compile(r"[A-Za-z0-9_.\-]+__[A-Za-z0-9_.\-]+?-\d+(?:_[A-Za-z]+)?(?![A-Za-z0-9_.\-])")  # e.g. owner__repo-123 or owner__repo-123_interface
 
 
 def heldout_ids():

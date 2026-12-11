@@ -39,9 +39,10 @@ ENGINE="${ROUTER_ENGINE:-$(read_policy "p['engine']")}"
 
 IDS=()
 while IFS= read -r line || [ -n "$line" ]; do
-  id="$(echo "$line" | sed -e 's/^[[:space:]]*[-*][[:space:]]*//' -e 's/`//g' -e 's/[[:space:]]*$//' -e 's/\r$//' -e 's#^swe-rebench/##')"
+  id="$(echo "$line" | sed -e 's/^[[:space:]]*//' -e 's/^[-*][[:space:]]*//' -e 's/`//g' -e 's/[[:space:]]*$//' -e 's/\r$//' -e 's#^swe-rebench/##' -e 's/[: ].*$//')"
   case "$id" in ""|\#*|"|"*) continue ;; esac
-  [[ "$id" =~ ^[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+-[0-9]+$ ]] || continue
+  [[ "$id" =~ ^[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+-[0-9]+(_[A-Za-z]+)?$ ]] || continue   # e.g. owner__repo-123_interface
+  case " ${IDS[*]-} " in *" swe-rebench/$id "*) continue ;; esac
   # Harbor's registry names these tasks "swe-rebench/<id>"; accept ids with or without the prefix.
   IDS+=(-i "swe-rebench/$id")
 done < "$IDS_FILE"

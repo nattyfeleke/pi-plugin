@@ -14,11 +14,12 @@ import json, re, statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ID_RE = re.compile(r"[A-Za-z0-9_.\-]+__[A-Za-z0-9_.\-]+-\d+")
+ID_RE = re.compile(r"[A-Za-z0-9_.\-]+__[A-Za-z0-9_.\-]+?-\d+(?:_[A-Za-z]+)?(?![A-Za-z0-9_.\-])")  # e.g. owner__repo-123 or owner__repo-123_interface
 
 
 def ids():
-    return [m for l in (ROOT / "HELDOUT.md").read_text(encoding="utf-8").splitlines() if not l.strip().startswith("#") for m in ID_RE.findall(l)]
+    found = [m for l in (ROOT / "HELDOUT.md").read_text(encoding="utf-8").splitlines() if not l.strip().startswith("#") for m in ID_RE.findall(l)]
+    return list(dict.fromkeys(found))  # a line may hold the id twice ("id: https://.../id")
 
 
 def latest(label, keep):
