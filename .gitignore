@@ -1,1 +1,9 @@
 .env
+jobs/
+node_modules/
+__pycache__/
+*.pyc
+overnight*.log
+results-for-claude.zip
+apikeys.txt
+HANDOFF.md

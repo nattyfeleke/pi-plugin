@@ -1,0 +1,33 @@
+{
+  "about": "Copied to ~/.pi/agent/models.json inside the Harbor container (harbor_agent/routed_pi.py). Adds two models that Pi 0.73.1's built-in list predates: Gemini 3.5 Flash Lite (google, strong tier / config A, free tier) and Claude Haiku 5.5 (anthropic, cheap tier / config B, paid). Prices are published paid-tier prices per 1M tokens, checked 12 Dec 2026, and are used for reference spend; Gemini free-tier calls are billed $0. Haiku 5.5 is listed with reasoning=false on purpose: Pi 0.73.1 would otherwise send a fixed thinking budget (budget_tokens), which Haiku 5.5 rejects; with no thinking field the model uses its default adaptive thinking. Haiku 5.5 costs $0.50/$2.50 above 100K prompt tokens; Pi's price table has one rate, so prompts over 100K are under-counted (KNOWN_GAPS). Haiku cache read/write use Anthropic's standard 0.1x / 1.25x of input.",
+  "providers": {
+    "google": {
+      "models": [
+        {
+          "id": "gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash Lite",
+          "api": "google-generative-ai",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": { "input": 0.3, "output": 2.5, "cacheRead": 0.03, "cacheWrite": 0 }
+        }
+      ]
+    },
+    "anthropic": {
+      "models": [
+        {
+          "id": "claude-haiku-5-5",
+          "name": "Claude Haiku 5.5",
+          "api": "anthropic-messages",
+          "reasoning": false,
+          "input": ["text", "image"],
+          "contextWindow": 1000000,
+          "maxTokens": 64000,
+          "cost": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125 }
+        }
+      ]
+    }
+  }
+}

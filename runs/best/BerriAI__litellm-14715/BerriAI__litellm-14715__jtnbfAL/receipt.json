@@ -1,0 +1,54 @@
+{
+  "schema": "routed-harness.receipt.v1",
+  "label": "best",
+  "mode": "routed",
+  "policy_version": "2.1.0",
+  "engine": "rules",
+  "calls": 73,
+  "switches": 0,
+  "model_mix": {
+    "google/gemini-3.1-flash-lite-preview": {
+      "calls": 1,
+      "input": 7,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 1,
+      "cost_usd": 0.0000032500000000000002
+    },
+    "google/gemini-3.5-flash-lite": {
+      "calls": 71,
+      "input": 420469,
+      "cache_read": 4000085,
+      "cache_write": 0,
+      "output": 16536,
+      "cost_usd": 0.2874832499999999
+    },
+    "anthropic/claude-haiku-5-5": {
+      "calls": 1,
+      "input": 17,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 4,
+      "cost_usd": 0.0000037
+    }
+  },
+  "tokens": {
+    "input_uncached": 420493,
+    "cache_read": 4000085,
+    "cache_write": 0,
+    "output": 16541
+  },
+  "cost_usd": 0.28749,
+  "cost_split_usd": {
+    "input_uncached": 0.126144,
+    "cache_read": 0.120003,
+    "cache_write": 0,
+    "output": 0.041343
+  },
+  "cache_hit_rate": 0.904878,
+  "median_call_latency_ms": 2310,
+  "router_decision_ms_total": 46,
+  "estimated_cost_if_pinned_to_A_usd": 0.287503,
+  "estimated_cost_if_pinned_to_A_model": "google/gemini-3.5-flash-lite",
+  "estimate_note": "ESTIMATE: same tokens and timing repriced at config A's model with A's cache rules; A would not have produced identical turns."
+}

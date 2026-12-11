@@ -1,0 +1,114 @@
+{
+  "policy_version": "1.0.0",
+  "about": "Copperline routing policy. Plain-English version of every rule: POLICY.md. Each rule id (R1..R10) appears in the code (extension/policy.ts) and in every decision record.",
+  "routing_enabled": true,
+  "engine": "rules",
+  "models": {
+    "strong": {
+      "model": "fake/fake-strong",
+      "effort": "medium",
+      "rank": 3
+    },
+    "mid": {
+      "model": "fake/fake-mid",
+      "effort": "medium",
+      "rank": 2
+    },
+    "cheap": {
+      "model": "fake/fake-cheap",
+      "effort": "low",
+      "rank": 1
+    }
+  },
+  "session_tiers": [
+    "mid",
+    "strong"
+  ],
+  "subtask_tiers": [
+    "cheap",
+    "mid",
+    "strong"
+  ],
+  "utility_tier": "mid",
+  "pinned_model_when_off": "fake/fake-strong",
+  "baseline_model_A": "fake/fake-strong",
+  "cost_ceiling_usd_per_task": 2.0,
+  "cost_soft_limit_fraction": 0.8,
+  "latency_target_ms": 45000,
+  "floors": {
+    "sensitive_path_patterns": [
+      "payments/",
+      "payment",
+      "billing",
+      "auth/",
+      "oauth",
+      "crypto",
+      "credential",
+      "password"
+    ],
+    "min_tier": "strong"
+  },
+  "step_up": {
+    "min_signals": 1,
+    "failed_commands_in_last_6_tool_results": 2,
+    "failing_tests_after_turn": 3,
+    "same_file_edits": 3,
+    "turns_without_edit": 8
+  },
+  "step_down": {
+    "requires_tests_passing": true,
+    "quiet_calls": 3,
+    "payback_horizon_calls": 5
+  },
+  "no_switch": {
+    "max_switches_per_task": 3,
+    "cooldown_calls": 1
+  },
+  "providers": {
+    "anthropic": {
+      "cache_ttl_seconds": 300,
+      "explicit_cache_write": true
+    },
+    "openai": {
+      "cache_ttl_seconds": 300,
+      "explicit_cache_write": false
+    },
+    "google": {
+      "cache_ttl_seconds": 300,
+      "explicit_cache_write": false
+    },
+    "fake": {
+      "cache_ttl_seconds": 300,
+      "explicit_cache_write": true
+    }
+  },
+  "subtasks": {
+    "enabled": true,
+    "timeout_seconds": 600,
+    "kind_to_tier": {
+      "explore": "cheap",
+      "run_tests": "cheap",
+      "implement_small": "mid",
+      "review": "strong"
+    }
+  },
+  "startup_check": {
+    "ping_models": true
+  },
+  "transport": {
+    "key_env": {
+      "fake": "FAKE_API_KEY"
+    },
+    "max_keys": 5,
+    "backoff_ms": [
+      10,
+      20
+    ],
+    "fallback_on": [
+      "rate_limit",
+      "daily_quota",
+      "overloaded",
+      "too_large"
+    ]
+  }
+}

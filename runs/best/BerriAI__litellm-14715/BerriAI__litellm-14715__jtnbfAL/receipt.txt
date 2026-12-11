@@ -1,0 +1,9 @@
+── Routed Harness receipt (best, routed, policy 2.1.0, engine rules) ──
+Calls: 73   Switches: 0   Cost: $0.2875   Cache hit rate: 90.5%
+Cost split: uncached input $0.1261 | cache read $0.1200 | cache write $0.0000 | output $0.0413
+Model mix:
+  google/gemini-3.1-flash-lite-preview: 1 calls, $0.0000
+  google/gemini-3.5-flash-lite: 71 calls, $0.2875
+  anthropic/claude-haiku-5-5: 1 calls, $0.0000
+Median call latency: 2310 ms   Router decision time total: 46 ms
+ESTIMATE, staying pinned to google/gemini-3.5-flash-lite: $0.2875 (same tokens repriced; not a measured run)

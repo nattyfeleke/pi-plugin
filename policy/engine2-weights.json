@@ -1,0 +1,18 @@
+{
+  "about": "Engine 2 (logistic). p(strong) = sigmoid(bias + sum(w * feature)); choose the strongest allowed tier when p >= threshold. Starting weights were set by hand to mirror engine 1; refit with scripts/fit_engine2.py on tuning traces (never on held-out runs).",
+  "fitted_on": "hand-set prior, not yet fitted",
+  "bias": -2.2,
+  "threshold": 0.5,
+  "w": {
+    "first_call": 0.0,
+    "log_task_chars": 0.25,
+    "task_has_traceback": 0.6,
+    "task_hard_keywords": 0.35,
+    "failed_commands_recent": 0.7,
+    "failing_tests_recent": 1.1,
+    "tests_passed_last": -2.5,
+    "max_same_file_edits": 0.45,
+    "turns_without_edit": 0.18,
+    "log_call_index": 0.3
+  }
+}
