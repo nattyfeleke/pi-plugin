@@ -1,0 +1,62 @@
+{
+  "label": "best",
+  "task": "nesquena__hermes-webui-330_interface",
+  "trial": "nesquena__hermes-webui-330_inter__R5gamCj",
+  "started_at": "2026-12-12T14:30:59.470083Z",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 9,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 45740,
+    "cache_read": 100420,
+    "cache_write": 0,
+    "output": 1693
+  },
+  "cost_usd": 0.016485,
+  "cost_split_usd": {
+    "input_uncached": 0.011435,
+    "cache_read": 0.002511,
+    "cache_write": 0,
+    "output": 0.00254
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    926,
+    1029,
+    1092,
+    1384,
+    2748,
+    1318,
+    798,
+    1472,
+    413
+  ],
+  "median_call_latency_ms": 1092,
+  "agent_wall_s": 17.260502,
+  "trial_wall_s": 729.89205,
+  "switches": 1,
+  "router_decision_ms": 8,
+  "estimated_cost_if_pinned_to_A_usd": 0.017785,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 1,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "minute_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 1,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "google/gemini-3.1-flash-lite-preview",
+    "google/gemini-3.5-flash-lite"
+  ],
+  "source_dir": "jobs\\heldout-best-4\\nesquena__hermes-webui-330_inter__R5gamCj"
+}

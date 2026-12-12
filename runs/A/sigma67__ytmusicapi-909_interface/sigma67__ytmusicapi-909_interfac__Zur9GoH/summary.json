@@ -86,9 +86,10 @@
     "failed_attempts": 30,
     "rate_limit": 0,
     "daily_quota": 0,
+    "minute_quota": 30,
     "overloaded": 0,
     "too_large": 0,
-    "other": 30,
+    "other": 0,
     "key_switches": 24,
     "provider_fallbacks": 0,
     "backoff_wait_s": 135.0

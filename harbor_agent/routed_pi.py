@@ -26,7 +26,22 @@ from typing import Literal
 
 from pydantic import Field
 
+import os
+
+import harbor.agents.installed.pi as _harbor_pi
 from harbor.agents.installed.pi import Pi, PiOptions
+
+# Set-up only, opt-in: ROUTED_NVM_SCRIPT=1 makes the nvm installer fetch nvm with curl (METHOD=script)
+# instead of `git clone`. Added on 12 Dec after the held-out runs' git clones of nvm kept failing over a
+# flaky connection (GnuTLS recv error) while curl downloads worked. It changes how Node is installed in
+# the container, nothing in Pi or the plugin. Off by default.
+if os.environ.get("ROUTED_NVM_SCRIPT") == "1":
+    _orig_snippet = _harbor_pi.nvm_node_install_snippet
+
+    def _nvm_snippet_script(*a, **k):
+        return _orig_snippet(*a, **k).replace("| env -u NODE_VERSION bash", "| env -u NODE_VERSION METHOD=script bash", 1)
+
+    _harbor_pi.nvm_node_install_snippet = _nvm_snippet_script
 
 REMOTE_DIR = PurePosixPath("/tmp/routed-harness")
 REPO_ROOT = Path(__file__).resolve().parent.parent

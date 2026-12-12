@@ -1,0 +1,16 @@
+{
+  "about": "Trials that never gave the agent a fair run because of the machine or the network, checked by hand from each trial's result.json and calls.jsonl. results.py and check_predictions.py skip these when choosing which trial of a task counts; they stay listed under Re-runs in RESULTS.md. A trial whose agent ran and failed (including A's copier AgentTimeoutError and both thought-signature 400s) is NOT listed here and counts.",
+  "trials": {
+    "nesquena__hermes-webui-330_inter__YMosWmm": "A: Docker engine crash 1 (docker compose failed before the agent started)",
+    "sigma67__ytmusicapi-909_interfac__Gq5xUQY": "B: AgentSetupTimeoutError during Docker engine crash 1 (Pi never installed)",
+    "nesquena__hermes-webui-330_inter__Tcq3543": "Best: Docker engine crash 2 (docker compose failed before the agent started)",
+    "pyinfra-dev__pyinfra-1679_interf__2vURakJ": "Best: Docker engine crash 2 (docker compose failed before the agent started)",
+    "sigma67__ytmusicapi-909_interfac__ATvi4bS": "Best: Docker engine crash 2 (docker compose failed before the agent started)",
+    "olofk__fusesoc-776_interface__ajw8Dco": "Best: network outage ~08:00 EAT; 4 of its 5 model calls failed with 'fetch failed' before reaching the provider",
+    "olofk__fusesoc-776_interface__AAwB7c5": "Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started",
+    "pyinfra-dev__pyinfra-1679_interf__Ez7EybS": "Best: agent setup failed (nvm download from GitHub during a network outage); Pi never started",
+    "olofk__fusesoc-776_interface__q9pTUmi": "Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started",
+    "pyinfra-dev__pyinfra-1679_interf__UV5Cxf8": "Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started"
+  },
+  "note": "Best trials in jobs/heldout-best-6 ran with ROUTED_NVM_SCRIPT=1 (nvm installed with curl instead of git clone; set-up only, see KNOWN_GAPS 32)."
+}

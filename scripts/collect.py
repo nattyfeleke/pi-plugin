@@ -135,7 +135,7 @@ def collect_trial(tdir: Path):
     if decisions:
         (out / "decisions.jsonl").write_text("".join(scrub(json.dumps(d)) + "\n" for d in decisions), encoding="utf-8")
     # R11 transport events (429 / 503 / 413, key changes, provider fallbacks) from the decision records.
-    tstats = {"failed_attempts": 0, "rate_limit": 0, "daily_quota": 0, "overloaded": 0, "too_large": 0, "other": 0,
+    tstats = {"failed_attempts": 0, "rate_limit": 0, "daily_quota": 0, "minute_quota": 0, "overloaded": 0, "too_large": 0, "other": 0,
               "key_switches": 0, "provider_fallbacks": 0, "backoff_wait_s": 0.0}
     for d in decisions:
         tr = d.get("transport") or {}

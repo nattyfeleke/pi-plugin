@@ -9,24 +9,26 @@ Configs: **A** = Pi 0.73.1 pinned to the strongest model (google/gemini-3.5-flas
 | Figure | A | B | Best |
 |---|---|---|---|
 | Tasks passed / held-out total | 2 / 5 | 2 / 5 | 0 / 5 |
-| Actual spend (money paid; free tiers) | $0.0000 | $0.0000 | $0.0000 |
-| Reference spend (tokens x published prices) | $0.8616 | $0.1072 | $0.0147 |
+| Tasks with no fair trial (machine/network failure only) | 0 | 0 | 2 |
+| Actual spend (money billed; Google calls are free tier) | $0.0000 | $0.1072 | $0.0000 |
+| Reference spend (tokens x published prices) | $0.8616 | $0.1072 | $0.0475 |
+| Trials with no usage record (timed out; cost unknown, counted as $0) | 1 | 0 | 0 |
 | Reference cost per passed task | $0.4308 | $0.0536 | n/a |
 |   of which cached input (cache reads) | $0.1602 | $0.0181 | n/a |
 |   of which uncached input (incl. any cache-write premium) | $0.1447 | $0.0093 | n/a |
 |   of which output | $0.1259 | $0.0262 | n/a |
-| Total reference spend per task (all tasks, passed or not) | $0.1723 | $0.0214 | $0.0029 |
-| Cache hit rate (cache-read tokens / all input tokens) | 91.7% | 96.1% | 56.5% |
+| Total reference spend per task (all fairly run tasks, passed or not) | $0.1723 | $0.0214 | $0.0158 |
+| Cache hit rate (cache-read tokens / all input tokens) | 91.7% | 96.1% | 63.3% |
 | Median latency per LLM call | 2.7 s | 3.0 s | 1.4 s |
-| Wall-clock per task, median (mean) | 9.0 min (17.6) | 3.9 min (4.7) | 2.3 min (2.3) |
-| Router decision time, all tasks | 0.25 s | 0.18 s | 0.03 s |
-| Model switches (all tasks) | 0 | 0 | 1 |
-| Trials ending in a Harbor error | 1 | 0 | 3 |
-| R11: failed provider attempts (429 / daily quota / 503 / 413) | 58 (0 / 0 / 0 / 0) | 0 (0 / 0 / 0 / 0) | 22 (0 / 0 / 21 / 0) |
-| R11: key switches / provider fallbacks | 50 / 0 | 0 / 0 | 3 / 0 |
-| R11: time spent in backoff | 180 s | 0 s | 56 s |
+| Wall-clock per task, median (mean) | 9.0 min (17.6) | 3.9 min (4.7) | 0.4 min (0.4) |
+| Router decision time, all tasks | 0.25 s | 0.18 s | 0.02 s |
+| Model switches (all tasks) | 0 | 0 | 3 |
+| Trials ending in a Harbor error | 1 | 0 | 0 |
+| R11: failed provider attempts (429 / daily quota / per-minute quota / 503 / 413 / other, e.g. 400) | 58 (0 / 0 / 58 / 0 / 0 / 0) | 0 (0 / 0 / 0 / 0 / 0 / 0) | 3 (0 / 0 / 0 / 0 / 0 / 3) |
+| R11: key switches / provider fallbacks | 50 / 0 | 0 / 0 | 0 / 0 |
+| R11: time spent in backoff | 180 s | 0 s | 0 s |
 
-Start-up model check cost (Best only, not in the totals above): $0.0000. Receipt ESTIMATE of Best's tokens repriced at A's model: $0.0152 (an estimate, not a run).
+Start-up model check cost (Best only, not in the totals above): $0.0000. Receipt ESTIMATE of Best's tokens repriced at A's model: $0.0503 (an estimate, not a run).
 
 Actual spend: Google calls (strong and mid tiers, all of config A) used the AI Studio free tier and cost $0; Anthropic calls (Claude Haiku 5.5, the cheap tier: all of config B and Best's cheap calls) were billed, so for them reference spend is actual spend (except that prompts over 100K tokens are billed at the higher long-prompt rate, which Pi's single-rate price table under-counts). Reference spend = each call's provider-reported tokens x the published per-million-token prices in Pi's model registry and policy/pi-models.json (prices checked 12 Dec 2026). For Google calls it estimates what the same tokens would have cost on a paid plan; it is not money saved.
 
@@ -37,25 +39,28 @@ Definitions: reference cost per passed task = reference spend of the config on a
 | vs A | both pass | A only | other only | both fail | exact McNemar p | pass-rate difference, 95% bootstrap CI |
 |---|---|---|---|---|---|---|
 | B | 1 | 1 | 1 | 2 | 1.000 | +0 pts [-60, +60] |
-| best | 0 | 2 | 0 | 3 | 0.500 | -40 pts [-80, +0] |
+| best | 0 | 0 | 0 | 3 | 1.000 | +0 pts [+0, +0] |
 
-With 5 tasks and one trial each, the smallest pass-rate drop this design can call significant is large: an exact McNemar test needs at least 6 discordant tasks all in one direction (6 of 5 = 120 points) to reach p < 0.05. Smaller drops are not ruled out by these runs. Each task was run once (pass^1); pass^k for k > 1 was not measured.
+With 5 tasks and one trial each, **no difference here can be statistically significant**: an exact two-sided McNemar test needs at least 6 discordant tasks, all in one direction, to reach p < 0.05, and there are only 5 tasks (even 5 of 5 gives p = 0.0625). One task is 20 points. Read the per-task table, not the percentages. Each task was run once (pass^1); pass^k for k > 1 was not measured.
 
 ## Where Best did worse than A
 
+Paired rows use only tasks with a fair trial in both configs (see Re-runs).
+
 - Tasks A passed and Best failed (2): `pyinfra-dev__pyinfra-1679_interface`, `olofk__fusesoc-776_interface`
 - Tasks Best passed and A failed (0): none
-- Tasks where Best cost more than A (1): `copier-org__copier-2646` ($0.0139 vs $0.0000)
+- Tasks where Best cost more than A (0): none
+- Cost comparison not possible (A's trial left no usage record): `copier-org__copier-2646`
 
 ## Per task
 
 | Task | A reward | A cost | B reward | B cost | Best reward | Best cost | Best switches | Best models used |
 |---|---|---|---|---|---|---|---|---|
-| `nesquena__hermes-webui-330_interface` | 0 | $0.3174 | 0 | $0.0653 | error | $0.0000 | 0 |  |
-| `pyinfra-dev__pyinfra-1679_interface` | 1 | $0.0805 | 0 | $0.0153 | error | $0.0000 | 0 |  |
-| `copier-org__copier-2646` | error | $0.0000 | 1 | $0.0080 | 0 | $0.0139 | 1 | gemini-3.1-flash-lite-preview, gemini-3.5-flash-lite |
-| `olofk__fusesoc-776_interface` | 1 | $0.1195 | 1 | $0.0070 | 0 | $0.0008 | 0 | gemini-3.1-flash-lite-preview |
-| `sigma67__ytmusicapi-909_interface` | 0 | $0.3442 | 0 | $0.0116 | error | $0.0000 | 0 |  |
+| `nesquena__hermes-webui-330_interface` | 0 | $0.3174 | 0 | $0.0653 | 0 | $0.0165 | 1 | gemini-3.1-flash-lite-preview, gemini-3.5-flash-lite |
+| `pyinfra-dev__pyinfra-1679_interface` | 1 | $0.0805 | 0 | $0.0153 | not run (infra) | - | 0 |  |
+| `copier-org__copier-2646` | error (AgentTimeoutError) | unknown | 1 | $0.0080 | 0 | $0.0139 | 1 | gemini-3.1-flash-lite-preview, gemini-3.5-flash-lite |
+| `olofk__fusesoc-776_interface` | 1 | $0.1195 | 1 | $0.0070 | not run (infra) | - | 0 |  |
+| `sigma67__ytmusicapi-909_interface` | 0 | $0.3442 | 0 | $0.0116 | 0 | $0.0171 | 1 | gemini-3.1-flash-lite-preview, gemini-3.5-flash-lite |
 
 ## Switch-cost estimates against provider-reported usage (Best, main-session calls)
 
@@ -63,19 +68,21 @@ Input side = uncached input + cache read + cache write, the part the switch-cost
 
 | Group | Calls | Median predicted | Median actual | Median abs. error | Median abs. error, input side only | Median prompt-token error |
 |---|---|---|---|---|---|---|
-| All calls | 14 | $0.0007 | $0.0008 | $0.0004 | $0.0002 | -10 tokens |
-| Calls that switched model | 1 | $0.0093 | $0.0000 | $0.0093 | $0.0088 | -29286 tokens |
-| Calls that stayed, cache warm | 11 | $0.0005 | $0.0010 | $0.0004 | $0.0003 | +28 tokens |
-| Calls that stayed, cache cold | 2 | $0.0017 | $0.0007 | $0.0010 | $0.0000 | -66 tokens |
+| All calls | 27 | $0.0016 | $0.0013 | $0.0007 | $0.0005 | +118 tokens |
+| Calls that switched model | 3 | $0.0109 | $0.0000 | $0.0109 | $0.0102 | -34047 tokens |
+| Calls that stayed, cache warm | 21 | $0.0013 | $0.0022 | $0.0005 | $0.0005 | +204 tokens |
+| Calls that stayed, cache cold | 3 | $0.0018 | $0.0007 | $0.0010 | $0.0000 | -18 tokens |
 
-**Drift, explained from the records:** of the total absolute estimate error ($0.0163 over 14 calls), 21% comes from the output-length guess and 79% from the input side (prompt size and cache state). The prompt-size estimate was too low on 7 of 14 calls (tool results added after the estimate is made). Calls where the provider's implicit cache missed although we expected a hit show up in the "stayed, cache warm" row below.
+**Drift, explained from the records:** of the total absolute estimate error ($0.0484 over 27 calls), 12% comes from the output-length guess and 88% from the input side (prompt size and cache state). The prompt-size estimate was too low on 18 of 27 calls (tool results added after the estimate is made). Calls where the provider's implicit cache missed although we expected a hit show up in the "stayed, cache warm" row above.
 
 
 Every switch, estimate vs billed:
 
 | Trace | Call | From -> to | Rule | Stay est. | Switch est. | Billed | Break-even (calls) |
 |---|---|---|---|---|---|---|---|
+| nesquena__hermes-webui-330_inter__R5gamCj | 8 | gemini-3.1-flash-lite-preview -> gemini-3.5-flash-lite | R5 step_up | $0.0013 | $0.0109 | $0.0000 | None |
 | copier-org__copier-2646__P9T6jsx | 8 | gemini-3.1-flash-lite-preview -> gemini-3.5-flash-lite | R5 step_up | $0.0011 | $0.0093 | $0.0000 | None |
+| sigma67__ytmusicapi-909_interfac__PTGXRRu | 8 | gemini-3.1-flash-lite-preview -> gemini-3.5-flash-lite | R5 step_up | $0.0013 | $0.0127 | $0.0000 | None |
 
 Switches the engine advised but the policy blocked: 0 (R5: 0, R6: 0, R7: 0, R9: 0, R4: 0).
 
@@ -83,10 +90,14 @@ Held-out Best tasks that used at least one sub-task: 0 of 5.
 
 ## Re-runs
 
-These tasks have more than one trial for a config; the latest counts above. Earlier trials stay in runs/.
+These tasks have more than one trial for a config. The latest trial counts, except that trials in `runs/infra_failures.json` (hand-checked machine or network failures: the agent never got a fair run) are skipped when a fair trial exists. Every trial stays in runs/. **(counted)** marks the trial used above.
 
-- A `nesquena__hermes-webui-330_interface`: 2 trials: nesquena__hermes-webui-330_inter__YMosWmm reward=None exception=RuntimeError, nesquena__hermes-webui-330_inter__AJoxZrj reward=0.0 exception=None
-- B `sigma67__ytmusicapi-909_interface`: 2 trials: sigma67__ytmusicapi-909_interfac__Gq5xUQY reward=None exception=AgentSetupTimeoutError, sigma67__ytmusicapi-909_interfac__FWqKHaL reward=0.0 exception=None
+- A `nesquena__hermes-webui-330_interface`: 2 trials: nesquena__hermes-webui-330_inter__YMosWmm reward=None exception=RuntimeError [infra: A: Docker engine crash 1 (docker compose failed before the agent started)]; nesquena__hermes-webui-330_inter__AJoxZrj reward=0.0 exception=None **(counted)**
+- B `sigma67__ytmusicapi-909_interface`: 2 trials: sigma67__ytmusicapi-909_interfac__Gq5xUQY reward=None exception=AgentSetupTimeoutError [infra: B: AgentSetupTimeoutError during Docker engine crash 1 (Pi never installed)]; sigma67__ytmusicapi-909_interfac__FWqKHaL reward=0.0 exception=None **(counted)**
+- best `nesquena__hermes-webui-330_interface`: 2 trials: nesquena__hermes-webui-330_inter__Tcq3543 reward=None exception=RuntimeError [infra: Best: Docker engine crash 2 (docker compose failed before the agent started)]; nesquena__hermes-webui-330_inter__R5gamCj reward=0.0 exception=None **(counted)**
+- best `pyinfra-dev__pyinfra-1679_interface`: 3 trials: pyinfra-dev__pyinfra-1679_interf__2vURakJ reward=None exception=RuntimeError [infra: Best: Docker engine crash 2 (docker compose failed before the agent started)]; pyinfra-dev__pyinfra-1679_interf__Ez7EybS reward=None exception=NonZeroAgentExitCodeError [infra: Best: agent setup failed (nvm download from GitHub during a network outage); Pi never started]; pyinfra-dev__pyinfra-1679_interf__UV5Cxf8 reward=None exception=NonZeroAgentExitCodeError **(counted)** [infra: Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started]
+- best `olofk__fusesoc-776_interface`: 3 trials: olofk__fusesoc-776_interface__ajw8Dco reward=0.0 exception=None [infra: Best: network outage ~08:00 EAT; 4 of its 5 model calls failed with 'fetch failed' before reaching the provider]; olofk__fusesoc-776_interface__AAwB7c5 reward=None exception=NonZeroAgentExitCodeError [infra: Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started]; olofk__fusesoc-776_interface__q9pTUmi reward=None exception=NonZeroAgentExitCodeError **(counted)** [infra: Best: agent setup failed (git clone of nvm from GitHub: GnuTLS recv error); Pi never started]
+- best `sigma67__ytmusicapi-909_interface`: 2 trials: sigma67__ytmusicapi-909_interfac__ATvi4bS reward=None exception=RuntimeError [infra: Best: Docker engine crash 2 (docker compose failed before the agent started)]; sigma67__ytmusicapi-909_interfac__PTGXRRu reward=0.0 exception=None **(counted)**
 
 Runs on 1 non-held-out (tuning) tasks exist in runs/ and are excluded from every figure above.
 

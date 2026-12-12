@@ -31,7 +31,15 @@ def latest(label, keep):
                 r = json.loads(l)
                 if r["task"] in keep:
                     by.setdefault(r["task"], []).append(r)
-    return {t: sorted(v, key=lambda r: r.get("started_at") or "")[-1] for t, v in by.items()}
+    infra_f = ROOT / "runs" / "infra_failures.json"
+    infra = json.loads(infra_f.read_text(encoding="utf-8"))["trials"] if infra_f.exists() else {}
+    out = {}
+    for t, v in by.items():
+        v = sorted(v, key=lambda r: r.get("started_at") or "")
+        fair = [r for r in v if r["trial"] not in infra]
+        if fair:  # a task with only machine/network failures has no outcome to score
+            out[t] = fair[-1]
+    return out
 
 
 def run_dir(r):

@@ -1,31 +1,30 @@
 # CLAIMS
 
-Each claim has a confidence and the file that backs it. **High** means we checked it directly and would be surprised if it were wrong. **Medium** means the evidence supports it, but only under the conditions stated. **Low** means the claim is plausible but our evidence is thin. Claims about the held-out runs hold **only for these 20 tasks, one trial each**. Nothing here generalises beyond them.
+Each claim has a confidence and the file that backs it. **High** means we checked it directly and would be surprised if it were wrong. **Medium** means the evidence supports it, but only under the conditions stated. **Low** means the claim is plausible but our evidence is thin. Claims about the held-out runs hold **only for these 5 tasks, one fair trial each**. Nothing here generalises beyond them.
 
 ## Claims about the plugin (checked by tests and source)
 
 | # | Claim | Confidence | Evidence |
 |---|---|---|---|
 | C1 | In Pi 0.73.1, `pi.setModel()` during an agent run does not change the model of the next LLM call in that run. It applies from the next prompt. | High for 0.73.1 (source + probe); not checked on other versions | `probes/results/setmodel-probe-fake-provider.jsonl`; pi-agent-core 0.73.1 `dist/agent.js` `createLoopConfig()`; DESIGN §1 |
-| C2 | The router's model choice takes effect at the very next LLM call. | High | Consecutive records in `traces/*.jsonl` where `policy.decision.model` changes and `actual_usage` shows the new model's cache write on that call |
+| C2 | The router's model choice takes effect at the very next LLM call. | High | All 3 held-out switches (line 11 of each Best trace in FAILURES F1–F3): call 8's request went to `gemini-3.5-flash-lite` (`transport.attempts[0].model`), and the 400 came from that model. The 400 itself proves the request reached the new model. |
 | C3 | No engine answer and no task text can end a decision below a floor (R3). | High for the listed path words; see KNOWN_GAPS 10 for paths without them | `tests/unit.test.ts` "R3 floor"; `extension/policy.ts` (R3 runs last) |
 | C4 | The two engines swap with no change to policy code. | High | `policy.json` `engine`; `tests/unit.test.ts` "engines share one interface" |
 | C5 | Every rule in POLICY.md (R1–R10) has code behind it, and the code applies no rule that POLICY.md leaves out. | High | `extension/policy.ts` (rule ids in `rules_checked`); `extension/index.ts` for R1 and R2 at start-up |
 | C6 | The plugin does not rewrite Pi's requests outside sub-task specs. | High | `extension/index.ts` forwards Pi's `context` object to pi-ai unchanged; `before_provider_request` returns `undefined` |
 | C7 | The switch-cost model reproduces the brief's worked example (staying 3,000 vs switching 15,000 token-equivalents, 5× dearer). | High | `tests/unit.test.ts` "brief's worked example" |
 | C8 | Compaction is treated as a cache reset. | High (code); medium (behaviour), because compaction may not happen on short SWE-rebench tasks | `session_compact` handler in `index.ts`; `tests/unit.test.ts` "compaction makes the cache cold" |
-| C9 | The plugin was loaded in every Best Harbor run. | Fill in from collect.py's output | `routed-harness.startup.v1` record at the top of each `traces/*.jsonl` |
+| C9 | The plugin was loaded in every fairly run Best trial. | High | The `routed-harness.startup.v1` record is line 1 of every fair Best trace. collect.py flags only the trials where agent setup failed before Pi started (`runs/infra_failures.json`). |
 
 ## Claims about the held-out results (filled in from RESULTS.md after the runs)
 
-<!-- Each row: the claim, a confidence the 20-task run supports, the file/row in RESULTS.md. -->
 | # | Claim | Confidence | Evidence |
 |---|---|---|---|
-| R1 | *(pass rate of Best vs A, with the McNemar p and the CI from RESULTS.md)* | | RESULTS.md "Paired comparison" |
-| R2 | *(cost per passed task, Best vs A)* | | RESULTS.md main table |
-| R3 | *(cache hit rate and switches)* | | RESULTS.md main table; traces |
-| R4 | *(how far the estimates drifted from reported usage: median absolute error of `estimate_check`)* | | `traces/*.jsonl` |
+| R1 | **Best (v1.0-frozen routing) did worse than A:** it passed 0 of 5, against A's 2 of 5. On every task where it switched model (3 of 3 fairly run tasks), the switch ended the task with a 400, because of one defect (FAILURES F1–F3). With 5 tasks, no difference is statistically significant (exact McNemar p = 1.000). The defect is deterministic and reproduced on every switch, so we hold the claim on mechanism, not on the p-value. | High that the defect exists and ends every switching task; low for any pass-rate figure | RESULTS.md "Paired comparison" and "Per task"; FAILURES F1–F3 |
+| R2 | **A and B passed the same number of tasks (2 of 5 each), on different tasks.** B (Claude Haiku 5.5) did it for $0.107 billed in total. A (Gemini 3.5 Flash Lite, free tier) did it for $0.86 of reference spend, which was $0 actually paid, and that excludes copier, whose cost is unknown. | Medium for the cost ratio (about 8×); low for "equal quality" (one discordant task each way, p = 1.0) | RESULTS.md main table |
+| R3 | **Best's low cost per task is not a saving.** Best's tasks were cheap ($0.016 reference spend per fairly run task) because they ended at call 8–9, not because routing chose well. Best's cache hit rate (63.3%) is lower than A's (91.7%) for the same reason: short sessions never warm the cache. | High | RESULTS.md main table; trace lengths |
+| R4 | **The switch-cost estimates track reported usage on calls that stay (median absolute error $0.0005 per call), but say nothing useful about the switches.** All 3 switched calls were rejected and billed $0, against an estimate of $0.009–$0.013. 88% of all estimate error comes from the input side: the prompt-size estimate was low on 18 of 27 calls. | Medium (27 calls, 3 tasks) | RESULTS.md "Switch-cost estimates" |
 
 ## Our weakest claim
 
-*(Filled in after the runs. Most likely the pass-rate claim: with 20 tasks and one trial each, "no detectable drop" does not mean "no drop".)*
+R2's "A and B are equally good". Each passed 2 tasks, but they passed *different* tasks (A pyinfra and fusesoc, B copier and fusesoc), and on 5 tasks one task is 20 points. A test this size cannot tell a 0-point gap from a 40-point gap in either direction. The cost ratio is solid, because it comes from billed tokens. The quality comparison is not.

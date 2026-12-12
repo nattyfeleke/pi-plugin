@@ -1,17 +1,17 @@
 {
-  "brier": 0.19454545454545455,
+  "brier": 0.20363636363636364,
   "rows": [
     {
       "id": "H never-escalated",
       "p": 0.55,
-      "outcome": 1,
-      "evidence": "Best tasks failed without any step-up while below strong: ['olofk__fusesoc-776_interface']"
+      "outcome": 0,
+      "evidence": "Best tasks failed without any step-up while below strong: []"
     },
     {
       "id": "H switch-storm (cache loss)",
       "p": 0.3,
       "outcome": 0,
-      "evidence": "tasks with >1 switch: 0; mean cache-write tokens with switch 0 vs without 0"
+      "evidence": "tasks with >1 switch: 0; mean cache-write tokens with switch 0 vs without None"
     },
     {
       "id": "H retired-fallback",
@@ -71,7 +71,7 @@
       "id": "P3.1",
       "p": 0.75,
       "outcome": null,
-      "evidence": "mean cache-write tokens per task: with switch 0, without 0"
+      "evidence": "mean cache-write tokens per task: with switch 0, without None"
     },
     {
       "id": "P3.2",
@@ -83,7 +83,7 @@
       "id": "P3.3",
       "p": 0.55,
       "outcome": 1,
-      "evidence": "cost per task Best 0.0029386000000000004 vs A 0.1723232"
+      "evidence": "cost per task Best 0.015824666666666667 vs A 0.1723232"
     },
     {
       "id": "P3.4",

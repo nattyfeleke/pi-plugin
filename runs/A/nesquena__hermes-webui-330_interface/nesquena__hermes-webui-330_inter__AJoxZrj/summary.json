@@ -101,9 +101,10 @@
     "failed_attempts": 24,
     "rate_limit": 0,
     "daily_quota": 0,
+    "minute_quota": 24,
     "overloaded": 0,
     "too_large": 0,
-    "other": 24,
+    "other": 0,
     "key_switches": 22,
     "provider_fallbacks": 0,
     "backoff_wait_s": 45.0

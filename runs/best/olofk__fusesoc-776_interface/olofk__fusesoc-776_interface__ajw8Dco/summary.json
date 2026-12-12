@@ -40,6 +40,7 @@
     "failed_attempts": 21,
     "rate_limit": 0,
     "daily_quota": 0,
+    "minute_quota": 0,
     "overloaded": 21,
     "too_large": 0,
     "other": 0,
