@@ -1,0 +1,65 @@
+{
+  "label": "B",
+  "task": "olofk__fusesoc-776_interface",
+  "trial": "olofk__fusesoc-776_interface__mwpLb2d",
+  "started_at": "2026-12-11T23:07:53.675508Z",
+  "reward": 1.0,
+  "passed": true,
+  "exception": null,
+  "calls": 14,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 30,
+    "cache_read": 142049,
+    "cache_write": 16260,
+    "output": 7157
+  },
+  "cost_usd": 0.007034,
+  "cost_split_usd": {
+    "input_uncached": 3e-06,
+    "cache_read": 0.00142,
+    "cache_write": 0.002033,
+    "output": 0.003578
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    2317,
+    1255,
+    2721,
+    2562,
+    4837,
+    7905,
+    3254,
+    2815,
+    3048,
+    3199,
+    3068,
+    3550,
+    2901,
+    3613
+  ],
+  "median_call_latency_ms": 3058.0,
+  "agent_wall_s": 235.729805,
+  "trial_wall_s": 687.019681,
+  "switches": 0,
+  "router_decision_ms": 47,
+  "estimated_cost_if_pinned_to_A_usd": 0.027033,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 0,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "anthropic/claude-haiku-5-5"
+  ],
+  "source_dir": "jobs\\heldout-B\\olofk__fusesoc-776_interface__mwpLb2d"
+}

@@ -1,0 +1,107 @@
+{
+  "brier": 0.19454545454545455,
+  "rows": [
+    {
+      "id": "H never-escalated",
+      "p": 0.55,
+      "outcome": 1,
+      "evidence": "Best tasks failed without any step-up while below strong: ['olofk__fusesoc-776_interface']"
+    },
+    {
+      "id": "H switch-storm (cache loss)",
+      "p": 0.3,
+      "outcome": 0,
+      "evidence": "tasks with >1 switch: 0; mean cache-write tokens with switch 0 vs without 0"
+    },
+    {
+      "id": "H retired-fallback",
+      "p": 0.15,
+      "outcome": 0,
+      "evidence": "404/not-found errors in calls: 0"
+    },
+    {
+      "id": "H billed-twice",
+      "p": 0.05,
+      "outcome": 0,
+      "evidence": "duplicate provider response ids: 0"
+    },
+    {
+      "id": "P1.1",
+      "p": 0.9,
+      "outcome": null,
+      "evidence": "conditional on a retired id in a config: did not arise"
+    },
+    {
+      "id": "P1.2",
+      "p": 0.25,
+      "outcome": 0,
+      "evidence": "404s in Final runs: 0"
+    },
+    {
+      "id": "P1.3",
+      "p": 0.95,
+      "outcome": 1,
+      "evidence": "zero 404s in Best traces with the start-up check on"
+    },
+    {
+      "id": "P2.1",
+      "p": 0.8,
+      "outcome": 0,
+      "evidence": "B passed 2, A passed 2"
+    },
+    {
+      "id": "P2.2",
+      "p": 0.65,
+      "outcome": 0,
+      "evidence": "B failed 3, of which no edit at all: 0"
+    },
+    {
+      "id": "P2.3",
+      "p": 0.7,
+      "outcome": 0,
+      "evidence": "tasks B failed that Best passed after a step-up: []"
+    },
+    {
+      "id": "P2.4",
+      "p": 0.85,
+      "outcome": null,
+      "evidence": "conditional on a renamed escalation field: did not arise (features are read from Pi's message objects)"
+    },
+    {
+      "id": "P3.1",
+      "p": 0.75,
+      "outcome": null,
+      "evidence": "mean cache-write tokens per task: with switch 0, without 0"
+    },
+    {
+      "id": "P3.2",
+      "p": 0.6,
+      "outcome": null,
+      "evidence": "tasks with >1 switch: 0"
+    },
+    {
+      "id": "P3.3",
+      "p": 0.55,
+      "outcome": 1,
+      "evidence": "cost per task Best 0.0029386000000000004 vs A 0.1723232"
+    },
+    {
+      "id": "P3.4",
+      "p": 0.7,
+      "outcome": null,
+      "evidence": "conditional on several router workers; one Pi process per trial. 429s seen: 0"
+    },
+    {
+      "id": "P4.1",
+      "p": 0.3,
+      "outcome": null,
+      "evidence": "conditional on adding a timeout retry: not added"
+    },
+    {
+      "id": "P4.2",
+      "p": 0.95,
+      "outcome": 1,
+      "evidence": "duplicate provider response ids: 0"
+    }
+  ]
+}

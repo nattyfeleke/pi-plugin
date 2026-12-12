@@ -1,0 +1,38 @@
+{
+  "schema": "routed-harness.receipt.v1",
+  "label": "B",
+  "mode": "pinned",
+  "policy_version": "2.1.0",
+  "engine": "rules",
+  "calls": 24,
+  "switches": 0,
+  "model_mix": {
+    "anthropic/claude-haiku-5-5": {
+      "calls": 24,
+      "input": 50,
+      "cache_read": 256886,
+      "cache_write": 16426,
+      "output": 6669,
+      "cost_usd": 0.007961610000000001
+    }
+  },
+  "tokens": {
+    "input_uncached": 50,
+    "cache_read": 256886,
+    "cache_write": 16426,
+    "output": 6669
+  },
+  "cost_usd": 0.007962,
+  "cost_split_usd": {
+    "input_uncached": 0.000005,
+    "cache_read": 0.002569,
+    "cache_write": 0.002053,
+    "output": 0.003334
+  },
+  "cache_hit_rate": 0.939728,
+  "median_call_latency_ms": 1400,
+  "router_decision_ms_total": 23,
+  "estimated_cost_if_pinned_to_A_usd": 0.029309,
+  "estimated_cost_if_pinned_to_A_model": "google/gemini-3.5-flash-lite",
+  "estimate_note": "ESTIMATE: same tokens and timing repriced at config A's model with A's cache rules; A would not have produced identical turns."
+}

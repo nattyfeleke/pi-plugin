@@ -1,0 +1,61 @@
+{
+  "label": "best",
+  "task": "copier-org__copier-2646",
+  "trial": "copier-org__copier-2646__P9T6jsx",
+  "started_at": "2026-12-12T04:56:19.068114Z",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 9,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 42046,
+    "cache_read": 57156,
+    "cache_write": 0,
+    "output": 1313
+  },
+  "cost_usd": 0.01391,
+  "cost_split_usd": {
+    "input_uncached": 0.010512,
+    "cache_read": 0.001429,
+    "cache_write": 0,
+    "output": 0.001969
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    3817,
+    5933,
+    1318,
+    1141,
+    2028,
+    1401,
+    2815,
+    1985,
+    1112
+  ],
+  "median_call_latency_ms": 1985,
+  "agent_wall_s": 36.122681,
+  "trial_wall_s": 247.813844,
+  "switches": 1,
+  "router_decision_ms": 12,
+  "estimated_cost_if_pinned_to_A_usd": 0.014103,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 1,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 1,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "google/gemini-3.1-flash-lite-preview",
+    "google/gemini-3.5-flash-lite"
+  ],
+  "source_dir": "jobs\\heldout-best-2\\copier-org__copier-2646__P9T6jsx"
+}

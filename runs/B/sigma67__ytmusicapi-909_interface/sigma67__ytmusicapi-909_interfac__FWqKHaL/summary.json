@@ -1,0 +1,67 @@
+{
+  "label": "B",
+  "task": "sigma67__ytmusicapi-909_interface",
+  "trial": "sigma67__ytmusicapi-909_interfac__FWqKHaL",
+  "started_at": "2026-12-12T00:38:38.755275Z",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 16,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 34,
+    "cache_read": 273615,
+    "cache_write": 25064,
+    "output": 11446
+  },
+  "cost_usd": 0.011596,
+  "cost_split_usd": {
+    "input_uncached": 3e-06,
+    "cache_read": 0.002736,
+    "cache_write": 0.003133,
+    "output": 0.005723
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    2404,
+    1486,
+    3698,
+    2807,
+    4752,
+    5378,
+    7254,
+    1473,
+    1333,
+    12138,
+    2835,
+    5635,
+    2826,
+    2124,
+    1550,
+    3722
+  ],
+  "median_call_latency_ms": 2830.5,
+  "agent_wall_s": 138.14171,
+  "trial_wall_s": 382.314213,
+  "switches": 0,
+  "router_decision_ms": 7,
+  "estimated_cost_if_pinned_to_A_usd": 0.044344,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 0,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "anthropic/claude-haiku-5-5"
+  ],
+  "source_dir": "jobs\\heldout-B-rerun\\sigma67__ytmusicapi-909_interfac__FWqKHaL"
+}

@@ -1,0 +1,68 @@
+{
+  "label": "A",
+  "task": "pyinfra-dev__pyinfra-1679_interface",
+  "trial": "pyinfra-dev__pyinfra-1679_interf__5pWRH75",
+  "started_at": "2026-12-11T23:09:10.794209Z",
+  "reward": 1.0,
+  "passed": true,
+  "exception": null,
+  "calls": 17,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 76863,
+    "cache_read": 340376,
+    "cache_write": 0,
+    "output": 18911
+  },
+  "cost_usd": 0.080548,
+  "cost_split_usd": {
+    "input_uncached": 0.023059,
+    "cache_read": 0.010211,
+    "cache_write": 0,
+    "output": 0.047278
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    2277,
+    912,
+    852,
+    957,
+    2183,
+    3235,
+    1683,
+    3901,
+    3672,
+    29682,
+    1864,
+    2075,
+    2716,
+    1671,
+    2595,
+    1971,
+    2987
+  ],
+  "median_call_latency_ms": 2183,
+  "agent_wall_s": 202.314828,
+  "trial_wall_s": 761.370383,
+  "switches": 0,
+  "router_decision_ms": 93,
+  "estimated_cost_if_pinned_to_A_usd": 0.080548,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 0,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "google/gemini-3.5-flash-lite"
+  ],
+  "source_dir": "jobs\\heldout-A\\pyinfra-dev__pyinfra-1679_interf__5pWRH75"
+}

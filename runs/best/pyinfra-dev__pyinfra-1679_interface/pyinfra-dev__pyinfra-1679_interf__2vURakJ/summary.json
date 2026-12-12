@@ -1,0 +1,48 @@
+{
+  "label": "best",
+  "task": "pyinfra-dev__pyinfra-1679_interface",
+  "trial": "pyinfra-dev__pyinfra-1679_interf__2vURakJ",
+  "started_at": "2026-12-12T05:09:03.828840Z",
+  "reward": null,
+  "passed": false,
+  "exception": "RuntimeError",
+  "calls": 0,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 0,
+    "cache_read": 0,
+    "cache_write": 0,
+    "output": 0
+  },
+  "cost_usd": 0,
+  "cost_split_usd": {
+    "input_uncached": 0,
+    "cache_read": 0,
+    "cache_write": 0,
+    "output": 0
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [],
+  "median_call_latency_ms": null,
+  "agent_wall_s": null,
+  "trial_wall_s": 7.746669,
+  "switches": 0,
+  "router_decision_ms": 0,
+  "estimated_cost_if_pinned_to_A_usd": null,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 0,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": false,
+  "usage_source": "pi session log (router log missing)",
+  "models": [],
+  "source_dir": "jobs\\heldout-best-2\\pyinfra-dev__pyinfra-1679_interf__2vURakJ"
+}

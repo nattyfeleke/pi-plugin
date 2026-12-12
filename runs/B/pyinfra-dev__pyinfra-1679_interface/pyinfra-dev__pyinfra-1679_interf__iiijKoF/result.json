@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "4feb2da6-256b-47d8-8da7-6935dc057183",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__iiijKoF",
+    "trial_uri": "file:///C:/Users/HP/Desktop/Projects/tenx/week1/pi-plugin/jobs/heldout-B/pyinfra-dev__pyinfra-1679_interf__iiijKoF",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__iiijKoF",
+        "trials_dir": "jobs\\heldout-B",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": 2.0,
+        "agent": {
+            "name": "harbor_agent.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "anthropic/claude-haiku-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.73.1",
+                "router_mode": "pinned",
+                "router_label": "B"
+            },
+            "env": {
+                "GEMINI_API_KEY": "[REDACTED-KEY]}",
+                "GEMINI_API_KEY_2": "${GEMINI_API_KEY_2}",
+                "GEMINI_API_KEY_3": "${GEMINI_API_KEY_3}",
+                "GEMINI_API_KEY_4": "${GEMINI_API_KEY_4}",
+                "ANTHROPIC_API_KEY": "[REDACTED-KEY]}",
+                "MISTRAL_API_KEY": "[REDACTED-KEY]}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "d2c7cca0-f9a0-46d2-bf93-adf382e8eed0",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "0.73.1",
+        "model_info": {
+            "name": "claude-haiku-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 169059,
+        "n_cache_tokens": 149461,
+        "n_output_tokens": 22761,
+        "cost_usd": 0.01532416,
+        "model_usage": {
+            "routed/auto": {
+                "n_input_tokens": 169059,
+                "n_cache_tokens": 149461,
+                "n_output_tokens": 22761,
+                "cost_usd": 0.01532416
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T23:19:22.636636Z",
+    "finished_at": "2026-12-11T23:36:51.958620Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T23:19:22.757515Z",
+        "finished_at": "2026-12-11T23:19:51.822883Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T23:19:51.823460Z",
+        "finished_at": "2026-12-11T23:29:36.898233Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T23:29:36.955518Z",
+        "finished_at": "2026-12-11T23:33:29.006241Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T23:33:50.807834Z",
+        "finished_at": "2026-12-11T23:34:33.214294Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

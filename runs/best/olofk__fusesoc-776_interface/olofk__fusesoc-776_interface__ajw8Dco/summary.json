@@ -1,0 +1,56 @@
+{
+  "label": "best",
+  "task": "olofk__fusesoc-776_interface",
+  "trial": "olofk__fusesoc-776_interface__ajw8Dco",
+  "started_at": "2026-12-12T05:00:27.952266Z",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 5,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 2021,
+    "cache_read": 0,
+    "cache_write": 0,
+    "output": 185
+  },
+  "cost_usd": 0.000783,
+  "cost_split_usd": {
+    "input_uncached": 0.000505,
+    "cache_read": 0,
+    "cache_write": 0,
+    "output": 0.000278
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    3318,
+    48,
+    49,
+    28,
+    40
+  ],
+  "median_call_latency_ms": 48,
+  "agent_wall_s": 243.178401,
+  "trial_wall_s": 514.858461,
+  "switches": 0,
+  "router_decision_ms": 16,
+  "estimated_cost_if_pinned_to_A_usd": 0.001093,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 21,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 21,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 3,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 56.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "google/gemini-3.1-flash-lite-preview"
+  ],
+  "source_dir": "jobs\\heldout-best-2\\olofk__fusesoc-776_interface__ajw8Dco"
+}

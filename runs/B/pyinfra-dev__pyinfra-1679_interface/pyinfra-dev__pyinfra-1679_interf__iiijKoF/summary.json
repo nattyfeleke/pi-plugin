@@ -1,0 +1,64 @@
+{
+  "label": "B",
+  "task": "pyinfra-dev__pyinfra-1679_interface",
+  "trial": "pyinfra-dev__pyinfra-1679_interf__iiijKoF",
+  "started_at": "2026-12-11T23:19:22.636636Z",
+  "reward": 0.0,
+  "passed": false,
+  "exception": null,
+  "calls": 13,
+  "subtask_calls": 0,
+  "tokens": {
+    "input_uncached": 28,
+    "cache_read": 149461,
+    "cache_write": 19570,
+    "output": 22761
+  },
+  "cost_usd": 0.015324,
+  "cost_split_usd": {
+    "input_uncached": 3e-06,
+    "cache_read": 0.001495,
+    "cache_write": 0.002446,
+    "output": 0.01138
+  },
+  "startup_check_cost_usd": 0,
+  "latencies_ms": [
+    2249,
+    2704,
+    1066,
+    12771,
+    11303,
+    1027,
+    17918,
+    12810,
+    12019,
+    8526,
+    5899,
+    7153,
+    5136
+  ],
+  "median_call_latency_ms": 7153,
+  "agent_wall_s": 232.050723,
+  "trial_wall_s": 1049.321984,
+  "switches": 0,
+  "router_decision_ms": 81,
+  "estimated_cost_if_pinned_to_A_usd": 0.067259,
+  "actual_spend_usd": 0.0,
+  "transport": {
+    "failed_attempts": 0,
+    "rate_limit": 0,
+    "daily_quota": 0,
+    "overloaded": 0,
+    "too_large": 0,
+    "other": 0,
+    "key_switches": 0,
+    "provider_fallbacks": 0,
+    "backoff_wait_s": 0.0
+  },
+  "plugin_loaded": true,
+  "usage_source": "router calls.jsonl",
+  "models": [
+    "anthropic/claude-haiku-5-5"
+  ],
+  "source_dir": "jobs\\heldout-B\\pyinfra-dev__pyinfra-1679_interf__iiijKoF"
+}
