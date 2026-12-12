@@ -4,19 +4,19 @@
 
 ## Recommendation
 
-**Do not turn routing on yet. Run Pi pinned to one model, with the router installed in its off mode.** In our held-out test, routing passed 0 of 5 tasks against 2 of 5 for the pinned strong model. Every routed task that switched model (3 of 3) failed because of one defect: when the router moves a session between the two Gemini models, Google rejects the next call, and the task ends. The defect is understood and fixable (below). Routing should be tested again after the fix, on at least 20 tasks, before anyone relies on it.
+**Do not turn routing on yet. Run Pi pinned to one model, with the router installed in its off mode.** In our held-out test, routing passed 0 of 5 tasks against 2 of 5 for the pinned strong model. Every routed task switched model once (5 of 5), and every one failed at that switch because of one defect: when the router moves a session between the two Gemini models, Google rejects the next call, and the task ends. The defect is understood and fixable (below). Routing should be tested again after the fix, on at least 20 tasks, before anyone relies on it.
 
 ## What routing saved and what it cost, on 5 held-out SWE-rebench tasks
 
 | | Pinned to Gemini 3.5 Flash Lite (A) | Pinned to Claude Haiku 5.5 (B) | Routed (Best) |
 |---|---|---|---|
-| Tasks solved | 2 of 5 | 2 of 5 | 0 of 5 (3 run fairly, all ended by the defect; 2 could not be run because of network failures at setup) |
+| Tasks solved | 2 of 5 | 2 of 5 | 0 of 5 (all 5 ended by the defect) |
 | Money actually billed | $0 (free tier) | $0.11 | $0 (free tier) |
-| Cost at published prices, all tasks | $0.86 (plus one task with no record) | $0.11 | $0.05 (3 tasks) |
+| Cost at published prices, all tasks | $0.86 (plus one task with no record) | $0.11 | $0.08 |
 | Cost at published prices per solved task | $0.43 | $0.05 | none solved |
-| Median time per task | 9.0 min | 3.9 min | 0.4 min (it stopped at the first switch) |
+| Median time per task | 9.0 min | 3.9 min | 0.4 min (each stopped at its first switch) |
 
-Routing's apparent cheapness is not a saving: its tasks were cheap because they ended at the first switch. Where it did worse, task by task: A solved pyinfra and fusesoc, and Best solved none. Five tasks are too few for any pass-rate difference to be statistically significant: one task is 20 points, so even a 5-to-0 split would not pass the usual test. The routing defect is not a sampling question, though. It happened on every switch.
+Routing's apparent cheapness is not a saving: its tasks were cheap because they ended at the first switch. Where it did worse, task by task: A solved pyinfra and fusesoc, and Best solved none. Five tasks are too few for any pass-rate difference to be statistically significant: one task is 20 points, and the 2-to-0 split against routing has p = 0.5. The routing defect is not a sampling question, though. It happened on every switch.
 
 **A side finding:** the cheap pinned model (B, Claude Haiku 5.5) solved as many tasks as the "strong" one, at about one-eighth of A's cost at published prices. On 5 tasks that is a hint, not a result. If Copperline pins today, B is the model to test first on its own tasks.
 

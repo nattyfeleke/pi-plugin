@@ -42,7 +42,7 @@ Prices come from Pi's model registry, the same prices Pi bills with. For each mo
 ## 5. What each switch loses
 
 - **The warm cache.** Logged as `target_cache_warm`.
-- **The old model's reasoning.** pi-ai's `transformMessages()` sends another model's thinking as plain text and drops redacted thinking. **This breaks Gemini 3:** the target model needs the *thought signature* on each earlier function call, and the conversion drops it. The target answers `400 Function call is missing a thought signature`. Every R5 step-up in the held-out runs (Best on copier, ytmusicapi and hermes-webui, each at call 8) failed this way, and R11 treats a 400 as final. We found this after the freeze (KNOWN_GAPS 34). A fix would either keep the signature when both models are Gemini, or retry once on the previous model.
+- **The old model's reasoning.** pi-ai's `transformMessages()` sends another model's thinking as plain text and drops redacted thinking. **This breaks Gemini 3:** the target model needs the *thought signature* on each earlier function call, and the conversion drops it. The target answers `400 Function call is missing a thought signature`. Every R5 step-up in the held-out runs (all 5 Best tasks, at call 8 or 10) failed this way, and R11 treats a 400 as final. We found this after the freeze (KNOWN_GAPS 34). A fix would either keep the signature when both models are Gemini, or retry once on the previous model.
 - **Effort.** It stays fixed within a tier, because changing the thinking settings invalidates the provider's cache.
 - **A sub-task loses everything not in its spec.** The full spec is stored in the record (`context_loss.spec`). Sub-tasks on Haiku run in their own process, so no conversation passes between Google and Anthropic.
 
